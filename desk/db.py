@@ -85,6 +85,18 @@ class FieldRow(Base):
     verified: Mapped[bool]
 
 
+class Sentiment(Base):
+    """FinBERT score per filing (M5). Own table so re-running sentiment never touches events."""
+
+    __tablename__ = "sentiment"
+    accession: Mapped[str] = mapped_column(ForeignKey("filings.accession"), primary_key=True)
+    finbert_score: Mapped[float]  # -1 (negative) .. +1 (positive)
+    finbert_label: Mapped[str]
+    sentences: Mapped[int]  # how many sentences were scored
+    source: Mapped[str]  # "press release" or "filing"
+    disagrees: Mapped[bool]  # FinBERT label != LLM tone label
+
+
 class Run(Base):
     __tablename__ = "runs"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify)** done. Later milestones add sections here.
+Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify), M5 (sentiment)** done. Later milestones add sections here.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -65,6 +65,18 @@ each filing without an event row
 If Groq asks to wait > 2 min (daily cap), the run stops, records why in `runs.errors`, and the
 next run continues from the first filing without an event.
 
+## M5 sentiment (`python -m desk.pipeline.run --stage sentiment`)
+```
+each analyzed filing without a sentiment row
+  text = press release (EX-99.1), else the 8-K body (Item ... to SIGNATURE)
+  └─> split_sentences: join broken lines, keep prose (>= 40 chars, >= 6 words, mostly letters),
+      drop legal boilerplate (forward-looking statements, safe harbor...), max 150
+        └─> FinBERT (ProsusAI/finbert, local CPU) -> P(positive), P(negative), P(neutral) per sentence
+              score = mean(P(pos) - P(neg))  in [-1, 1];  label: > 0.1 positive, < -0.1 negative
+              disagrees = FinBERT label != LLM tone (from M4)  -> `sentiment` table
+```
+FinBERT is loaded once per run (~440 MB, cached by Hugging Face after the first download).
+
 ## Modules
 | File | Role |
 |---|---|
@@ -80,6 +92,7 @@ next run continues from the first filing without an event.
 | `desk/pipeline/classify.py` | item-code rules, field lists, prompt, LLM output schema |
 | `desk/pipeline/verify.py` | quote and number checks (pure code) |
 | `desk/pipeline/analyze.py` | M4 stage; writes events, fields, runs |
+| `desk/pipeline/sentiment.py` | M5 stage: FinBERT score + disagreement flag |
 | `desk/pipeline/run.py` | CLI entry point for stages |
 
 ## Checks

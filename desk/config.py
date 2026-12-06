@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     llm_ex99_chars: int = 8000
     quote_min_score: float = 90.0
 
+    # FinBERT sentiment
+    finbert_max_sentences: int = 150  # keeps CPU time bounded on very long releases
+    finbert_threshold: float = 0.1  # |score| above this is positive/negative, else neutral
+
     @field_validator("sec_user_agent")
     @classmethod
     def _ua_has_contact(cls, v: SecretStr) -> SecretStr:

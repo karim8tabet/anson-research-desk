@@ -6,3 +6,7 @@ groq~=1.7
 sqlalchemy~=2.1.10
 rapidfuzz~=3.14
 beautifulsoup4~=4.15
+# FinBERT sentiment (M5). CPU-only PyTorch build: much smaller, no GPU needed.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch~=2.15
+transformers~=5.26
