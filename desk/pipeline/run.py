@@ -1,4 +1,4 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage holdings"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage holdings|filings"""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from desk.config import get_settings
 from desk.db import Company, Holding, make_engine
 from desk.log import setup_logging
+from desk.pipeline.filings import run_filings
 from desk.pipeline.holdings import run_holdings
 from desk.sec.client import SecClient
 
@@ -31,7 +32,7 @@ def print_holdings(engine: Engine) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["holdings"], required=True)
+    ap.add_argument("--stage", choices=["holdings", "filings"], required=True)
     args = ap.parse_args()
     setup_logging()
     s = get_settings()
@@ -47,6 +48,17 @@ def main() -> None:
                 print(f"  #{rank} {issuer} {cusip}: {reason}")
             if r.amendments:
                 print(f"Amendments for this period (not merged): {r.amendments}")
+        elif args.stage == "filings":
+            f = run_filings(s, sec, engine)
+            print(f"\n{f.companies} companies checked, last {s.filing_lookback_days} days")
+            for name, n in f.per_company.items():
+                print(f"  {name:<8} {n} filing(s)")
+            print(f"new: {f.filings_saved} (with press release: {f.with_press_release}), "
+                  f"already saved: {f.already_had}")
+            print(f"skipped (no confirmed CIK): {f.skipped_unmatched or 'none'}")
+            print(f"failures ({len(f.failures)}):")
+            for line in f.failures:
+                print(f"  {line}")
 
 
 if __name__ == "__main__":

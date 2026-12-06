@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     anson_cik: int = 1491072
     top_n_holdings: int = 15
     filing_lookback_days: int = 90
+    filing_forms: set[str] = {"8-K"}
     # 13F titleOfClass values that count as common equity (filer-specific free text;
     # Anson uses "Equity" and "ADR"). Options, warrants, ETFs and units are skipped.
     equity_classes: set[str] = {"Equity", "ADR"}

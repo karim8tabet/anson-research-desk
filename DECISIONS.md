@@ -26,3 +26,14 @@ One line per choice: what, and why.
 - Exact-match rule added after the live run flagged "Cantor Equity Partners I" vs "IV" (100 vs 98): identical after normalization is not a guess.
 - Stdlib ElementTree for 13F XML: no new dependency; source is SEC.
 - Test fixtures are real EDGAR responses (or subsets of them), never hand-made filings.
+
+## M3 – filings (2026-12-06)
+- Find the press release by the "Type" column of `<accession>-index.html` (EX-99.1), not by file name: names are free-form per filer (`mtch8-k20261102ex991.htm`, `d433495dex991.htm`).
+- Accept `EX-99.1`, `EX-99.01` or a lone `EX-99`; anything else (EX-99.2 slides etc.) is ignored for now.
+- Only 8-Ks (spec). Live run showed Algonquin (Canadian) files 6-K instead, so it has 0 filings; adding "6-K" is one setting, but 6-Ks have no item codes. Left out pending a decision.
+- Skip accessions already in `filings`: reruns download nothing new (also cached on disk).
+- One DB transaction per filing: a crash mid-run keeps everything finished so far.
+- Per-filing errors are recorded and printed, never swallowed; nothing is filled in for a failed download.
+- Holdings without a confirmed CIK are skipped and listed, not guessed.
+- `html_to_text` removes `ix:header` (hidden XBRL facts) so the LLM and quote checks see only the visible document.
+- BeautifulSoup with the built-in html.parser: no lxml dependency needed.

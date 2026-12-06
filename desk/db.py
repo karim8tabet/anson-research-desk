@@ -40,6 +40,22 @@ class Holding(Base):
     rank: Mapped[int]
 
 
+class Filing(Base):
+    """One 8-K. Raw HTML stays in the SEC cache (raw_path); readable text is saved next to it."""
+
+    __tablename__ = "filings"
+    accession: Mapped[str] = mapped_column(primary_key=True)
+    cik: Mapped[int] = mapped_column(Integer, index=True)
+    form: Mapped[str]
+    filed_at: Mapped[date]
+    items: Mapped[str]  # comma-separated 8-K item codes
+    url: Mapped[str]
+    raw_path: Mapped[str]
+    text_path: Mapped[str]
+    ex99_url: Mapped[str | None]  # press release (Exhibit 99.1), when the filing has one
+    ex99_text_path: Mapped[str | None]
+
+
 def make_engine(settings: Settings) -> Engine:
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     engine = create_engine(f"sqlite:///{settings.data_dir / 'desk.sqlite'}")
