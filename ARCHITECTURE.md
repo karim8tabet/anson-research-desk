@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold), M2 (holdings), M3 (filings)** done. Later milestones add sections here.
+Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify)** done. Later milestones add sections here.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -48,6 +48,23 @@ latest holdings (companies with a confirmed CIK; unmatched ones skipped and list
 A failed download is logged and listed in the run summary; the run continues with the next filing.
 Text: BeautifulSoup, scripts/styles and the hidden inline-XBRL header removed, whitespace tidied.
 
+## M4 analyze (`python -m desk.pipeline.run --stage analyze`)
+```
+each filing without an event row
+  ├─ rules: 8-K item codes -> rule_label + rule_type (most specific item wins; 6-K -> Other)
+  ├─ prompt: item-code hints + filing text from first "Item x.xx" to SIGNATURE (6,000 chars)
+  │          + press release (first 8,000 chars)
+  ├─ ONE LLM call (llm.py, cached per accession + prompt version) returns FilingAnalysis:
+  │     event_type (7 types), summary, fields[name, value, quote], tone, tone_reason, tone_quote
+  └─ verify.py (no AI): each quote vs the FULL filing text
+        normalize (case, curly quotes, dashes, whitespace) -> exact substring = 100,
+        else RapidFuzz partial_ratio; a quote with "..." is split and every piece checked
+        verified = score >= 90 AND every number in value appears in the quote
+  -> events (one per filing; verified = all its fields verified), fields, runs (tokens, cost)
+```
+If Groq asks to wait > 2 min (daily cap), the run stops, records why in `runs.errors`, and the
+next run continues from the first filing without an event.
+
 ## Modules
 | File | Role |
 |---|---|
@@ -60,6 +77,9 @@ Text: BeautifulSoup, scripts/styles and the hidden inline-XBRL header removed, w
 | `desk/pipeline/match.py` | 13F name -> CIK matcher |
 | `desk/pipeline/holdings.py` | M2 stage |
 | `desk/pipeline/filings.py` | M3 stage |
+| `desk/pipeline/classify.py` | item-code rules, field lists, prompt, LLM output schema |
+| `desk/pipeline/verify.py` | quote and number checks (pure code) |
+| `desk/pipeline/analyze.py` | M4 stage; writes events, fields, runs |
 | `desk/pipeline/run.py` | CLI entry point for stages |
 
 ## Checks

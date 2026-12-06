@@ -182,7 +182,8 @@ class GroqClient:
     def _call(self, messages: list[dict[str, str]]) -> tuple[str, int, int]:
         import groq
 
-        est = sum(len(m["content"]) for m in messages) // 4 + self._s.llm_max_output_tokens
+        # Rough token estimate: ~4 characters per token, plus a typical reply (~1k tokens).
+        est = sum(len(m["content"]) for m in messages) // 4 + 1024
         for attempt in range(self._s.llm_max_rate_limit_retries + 1):
             self._throttle()
             try:
@@ -191,6 +192,7 @@ class GroqClient:
                     messages=messages,
                     response_format={"type": "json_object"},
                     temperature=0,
+                    reasoning_effort=self._s.llm_reasoning_effort,
                     max_completion_tokens=self._s.llm_max_output_tokens,
                 )
             except groq.RateLimitError as e:

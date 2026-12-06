@@ -41,7 +41,16 @@ class Settings(BaseSettings):
     llm_max_json_retries: int = 2
     llm_max_rate_limit_retries: int = 5
     llm_max_wait_s: float = 120.0  # a longer wait (e.g. daily cap) stops the run instead
-    llm_max_output_tokens: int = 2048
+    llm_max_output_tokens: int = 4096  # includes the model's hidden reasoning tokens
+    llm_reasoning_effort: Literal["low", "medium", "high"] = "low"
+    # USD per million tokens. Groq's free tier costs nothing, so 0 by default; set your
+    # paid-tier price here to see what a run would cost.
+    llm_price_in_per_m: float = 0.0
+    llm_price_out_per_m: float = 0.0
+    # Characters of each document sent to the LLM (about 4 characters per token)
+    llm_primary_chars: int = 6000
+    llm_ex99_chars: int = 8000
+    quote_min_score: float = 90.0
 
     @field_validator("sec_user_agent")
     @classmethod

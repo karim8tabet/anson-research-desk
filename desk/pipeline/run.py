@@ -1,4 +1,4 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage holdings|filings"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage holdings|filings|analyze"""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from desk.config import get_settings
-from desk.db import Company, Holding, make_engine
+from desk.db import Company, Event, FieldRow, Filing, Holding, make_engine
+from desk.llm import get_llm
 from desk.log import setup_logging
+from desk.pipeline.analyze import run_analyze
 from desk.pipeline.filings import run_filings
 from desk.pipeline.holdings import run_holdings
 from desk.sec.client import SecClient
@@ -30,9 +32,31 @@ def print_holdings(engine: Engine) -> None:
               f"{c.matched_title or 'NEEDS REVIEW'}")
 
 
+def print_events(engine: Engine) -> None:
+    with Session(engine) as db:
+        rows = db.execute(select(Filing, Event, Company.ticker)
+                          .join(Event, Event.accession == Filing.accession)
+                          .join(Company, Company.cik == Filing.cik)
+                          .order_by(Filing.filed_at.desc())).all()
+        fields = db.scalars(select(FieldRow)).all()
+    by_acc: dict[str, list[FieldRow]] = {}
+    for fr in fields:
+        by_acc.setdefault(fr.accession, []).append(fr)
+    for f, e, ticker in rows:
+        fs = by_acc.get(f.accession, [])
+        ok = sum(x.verified for x in fs)
+        print(f"\n{f.filed_at} {ticker:<5} {f.form} [{f.items or '-'}] rule={e.rule_type!r} "
+              f"-> {e.event_type} | tone {e.tone_llm} | fields {ok}/{len(fs)} verified")
+        print(f"  {e.summary}")
+        for x in fs:
+            flag = "OK " if x.verified else "!! "
+            print(f"  {flag}{x.name} = {x.value}  (quote score {x.quote_score:.0f}"
+                  f"{'' if x.numbers_ok else ', number not in quote'})")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["holdings", "filings"], required=True)
+    ap.add_argument("--stage", choices=["holdings", "filings", "analyze"], required=True)
     args = ap.parse_args()
     setup_logging()
     s = get_settings()
@@ -58,6 +82,16 @@ def main() -> None:
             print(f"skipped (no confirmed CIK): {f.skipped_unmatched or 'none'}")
             print(f"failures ({len(f.failures)}):")
             for line in f.failures:
+                print(f"  {line}")
+        elif args.stage == "analyze":
+            a = run_analyze(s, get_llm(s), engine)
+            print_events(engine)
+            print(f"\nrun {a.run_id}: analyzed {a.processed}, already done {a.already_done}, "
+                  f"fields {a.fields_verified}/{a.fields} verified")
+            if a.stopped_early:
+                print(f"STOPPED EARLY: {a.stopped_early}")
+            print(f"errors ({len(a.errors)}):")
+            for line in a.errors:
                 print(f"  {line}")
 
 

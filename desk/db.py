@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Float, ForeignKey, Integer, String, create_engine
+from sqlalchemy import Float, ForeignKey, Integer, String, Text, create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -54,6 +54,49 @@ class Filing(Base):
     text_path: Mapped[str]
     ex99_url: Mapped[str | None]  # press release (Exhibit 99.1), when the filing has one
     ex99_text_path: Mapped[str | None]
+
+
+class Event(Base):
+    """What a filing is about. rule_* come from item codes; the rest from the LLM."""
+
+    __tablename__ = "events"
+    accession: Mapped[str] = mapped_column(ForeignKey("filings.accession"), primary_key=True)
+    rule_label: Mapped[str]
+    rule_type: Mapped[str]
+    event_type: Mapped[str]
+    summary: Mapped[str] = mapped_column(Text)
+    tone_llm: Mapped[str]
+    tone_reason: Mapped[str] = mapped_column(Text)
+    tone_quote: Mapped[str] = mapped_column(Text)
+    tone_quote_verified: Mapped[bool]
+    verified: Mapped[bool]  # True only if every field's quote checked out
+    prompt_version: Mapped[str]
+
+
+class FieldRow(Base):
+    __tablename__ = "fields"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    accession: Mapped[str] = mapped_column(ForeignKey("filings.accession"), index=True)
+    name: Mapped[str]
+    value: Mapped[str] = mapped_column(Text)
+    quote: Mapped[str] = mapped_column(Text)
+    quote_score: Mapped[float]
+    numbers_ok: Mapped[bool]
+    verified: Mapped[bool]
+
+
+class Run(Base):
+    __tablename__ = "runs"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    stage: Mapped[str]
+    started_at: Mapped[datetime]
+    finished_at: Mapped[datetime | None]
+    filings_processed: Mapped[int] = mapped_column(default=0)
+    llm_calls: Mapped[int] = mapped_column(default=0)
+    llm_tokens_in: Mapped[int] = mapped_column(default=0)
+    llm_tokens_out: Mapped[int] = mapped_column(default=0)
+    cost_usd: Mapped[float] = mapped_column(default=0.0)
+    errors: Mapped[str] = mapped_column(Text, default="")  # one per line
 
 
 def make_engine(settings: Settings) -> Engine:

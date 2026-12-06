@@ -37,3 +37,20 @@ One line per choice: what, and why.
 - Holdings without a confirmed CIK are skipped and listed, not guessed.
 - `html_to_text` removes `ix:header` (hidden XBRL facts) so the LLM and quote checks see only the visible document.
 - BeautifulSoup with the built-in html.parser: no lxml dependency needed.
+
+## M4 – classify, extract, verify (2026-12-06)
+- One LLM call per filing returns type + summary + fields + tone: Groq's free tier allows ~8k tokens/minute, so a second pass for tone (M5) would double the time and tokens. M5 adds FinBERT next to this tone.
+- Rules first: item codes give `rule_type`; the LLM's `event_type` is stored next to it, so disagreements are visible and M6 can score rules-only vs LLM.
+- Item codes are "strong evidence" in the prompt (v3). With "just a hint" (v2), Match's results 8-K came back "Other" because its press release is mostly footnotes.
+- Only the relevant part is sent: from the first "Item x.xx" to SIGNATURE, plus the start of the press release; cover pages and signature blocks waste tokens.
+- Quotes are checked against the full filing, not the truncated prompt text, so truncation never makes a real quote fail.
+- Exact substring match first (score 100), fuzzy `partial_ratio` only as fallback: fast on long filings, and exact is the common case.
+- Quotes with "..." are split and every piece must match: the first live run showed the model stitching distant phrases, which fuzzy matching let through at 95.
+- A field is verified only if its numbers also appear in the quote: a real quote next to a wrong number is still wrong.
+- Unverified fields are kept with their score and shown with a warning, not deleted: the analyst decides.
+- `reasoning_effort=low`: classification and copying quotes don't need long hidden reasoning, and reasoning tokens count against the limit.
+- Prompt version is part of the cache key: changing the prompt re-runs filings instead of reusing old answers.
+- `cost_usd` uses configurable per-million prices, 0 by default (free tier). No price is assumed.
+- Console output forced to UTF-8: filings contain characters (non-breaking hyphens) the Windows console can't print.
+- Placeholder values ("N/A", "not stated", ...) are dropped, not stored as unverified: they are blanks, not facts. Seen live on an Algonquin asset sale (price_per_share=N/A).
+- First full run (38 filings, 13 min, 92.6k tokens in / 15.9k out): 149/157 fields verified (95%). The 8 failures were real problems the checker caught: dates the model inferred ("effective October 13, 2026" from a quote saying "the Separation Date"), reworded values ("Q3" for "Third Quarter"), quotes stitched from table cells.
