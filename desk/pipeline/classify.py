@@ -92,13 +92,17 @@ def _section(text: str, start_pat: str, end_pat: str, limit: int) -> str:
     return (body[:e.start()] if e else body)[:limit]
 
 
+def filing_body(primary_text: str, limit: int) -> str:
+    """The 8-K's own text: first "Item x.xx" up to the signature block."""
+    return _section(primary_text, r"Item\s+\d\.\d\d", r"\nSIGNATURES?\n", limit)
+
+
 def build_user_prompt(form: str, items: list[str], company: str, primary_text: str,
                       ex99_text: str | None, primary_chars: int, ex99_chars: int) -> str:
     label, _ = baseline(items)
     hints = ", ".join(f"{c} ({ITEM_RULES[c][0]})" for c in items if c in ITEM_RULES) or "none"
     parts = [f"Company: {company}\nForm: {form}\nSEC item codes: {hints} (rule label: {label})",
-             "=== FILING ===\n" + _section(primary_text, r"Item\s+\d\.\d\d", r"\nSIGNATURES?\n",
-                                            primary_chars)]
+             "=== FILING ===\n" + filing_body(primary_text, primary_chars)]
     if ex99_text:
         parts.append("=== PRESS RELEASE (Exhibit 99.1) ===\n" + ex99_text[:ex99_chars])
     return "\n\n".join(parts)

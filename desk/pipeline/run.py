@@ -1,4 +1,4 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage holdings|filings|analyze"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage holdings|filings|analyze|sentiment"""
 
 from __future__ import annotations
 
@@ -9,12 +9,13 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from desk.config import get_settings
-from desk.db import Company, Event, FieldRow, Filing, Holding, make_engine
+from desk.db import Company, Event, FieldRow, Filing, Holding, Sentiment, make_engine
 from desk.llm import get_llm
 from desk.log import setup_logging
 from desk.pipeline.analyze import run_analyze
 from desk.pipeline.filings import run_filings
 from desk.pipeline.holdings import run_holdings
+from desk.pipeline.sentiment import run_sentiment
 from desk.sec.client import SecClient
 
 
@@ -54,9 +55,25 @@ def print_events(engine: Engine) -> None:
                   f"{'' if x.numbers_ok else ', number not in quote'})")
 
 
+def print_sentiment(engine: Engine) -> None:
+    with Session(engine) as db:
+        rows = db.execute(select(Filing, Event, Sentiment, Company.ticker)
+                          .join(Event, Event.accession == Filing.accession)
+                          .join(Sentiment, Sentiment.accession == Filing.accession)
+                          .join(Company, Company.cik == Filing.cik)
+                          .order_by(Filing.filed_at.desc())).all()
+    print(f"\n{'filed':<10} {'tick':<5} {'event':<18} {'FinBERT':>8} {'label':<8} "
+          f"{'LLM tone':<8} n_sent")
+    for f, e, st, ticker in rows:
+        flag = "  <- disagree" if st.disagrees else ""
+        print(f"{f.filed_at!s:<10} {ticker:<5} {e.event_type[:18]:<18} {st.finbert_score:>+8.2f} "
+              f"{st.finbert_label:<8} {e.tone_llm:<8} {st.sentences:>3} {st.source}{flag}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["holdings", "filings", "analyze"], required=True)
+    ap.add_argument("--stage", choices=["holdings", "filings", "analyze", "sentiment"],
+                    required=True)
     args = ap.parse_args()
     setup_logging()
     s = get_settings()
@@ -93,6 +110,12 @@ def main() -> None:
             print(f"errors ({len(a.errors)}):")
             for line in a.errors:
                 print(f"  {line}")
+        elif args.stage == "sentiment":
+            r5 = run_sentiment(s, engine)
+            print_sentiment(engine)
+            print(f"\nscored {r5.processed}, already done {r5.already_done}, "
+                  f"FinBERT vs LLM disagreements {r5.disagreements}, "
+                  f"no prose to score: {r5.no_text or 'none'}")
 
 
 if __name__ == "__main__":

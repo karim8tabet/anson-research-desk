@@ -54,3 +54,14 @@ One line per choice: what, and why.
 - Console output forced to UTF-8: filings contain characters (non-breaking hyphens) the Windows console can't print.
 - Placeholder values ("N/A", "not stated", ...) are dropped, not stored as unverified: they are blanks, not facts. Seen live on an Algonquin asset sale (price_per_share=N/A).
 - First full run (38 filings, 13 min, 92.6k tokens in / 15.9k out): 149/157 fields verified (95%). The 8 failures were real problems the checker caught: dates the model inferred ("effective October 13, 2026" from a quote saying "the Separation Date"), reworded values ("Q3" for "Third Quarter"), quotes stitched from table cells.
+
+## M5 – sentiment (2026-12-06)
+- FinBERT runs locally on CPU (PyTorch CPU build): free, deterministic, no rate limits; a second opinion that doesn't share the LLM's failure modes.
+- Score = mean of P(positive) - P(negative) over sentences, so it lands in [-1, 1] as the spec asks; neutral sentences pull it toward 0.
+- Label threshold 0.1 chosen up front and not tuned on these 38 filings (tuning on the data you report would overstate agreement). M6 can measure it against hand labels.
+- Legal boilerplate (forward-looking statements, safe harbor) is dropped before scoring: it's in every release and FinBERT reads "risks and uncertainties" as negative.
+- Table rows are skipped (mostly numbers): FinBERT is trained on sentences, not spreadsheets.
+- Press release first, 8-K body when there is none: the release is where the company's own framing is.
+- Separate `sentiment` table instead of new columns on `events`: SQLite can't add columns via create_all, and re-running sentiment never touches LLM results.
+- Disagreement = labels differ. Live: 10/38. Typical pattern: FinBERT reads upbeat release wording (TMC +0.18) while the LLM weighs the facts (net loss -> negative); or FinBERT sees only neutral legal text in short 8-Ks (Tesla vote, Uniti credit line).
+- pip-audit can't audit the CPU torch build (it comes from download.pytorch.org, not PyPI); everything else: no known vulnerabilities.
