@@ -1,5 +1,5 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|analyze|sentiment|brief
-(--date YYYY-MM-DD for the brief)"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|analyze|sentiment|
+index|brief|ask   (--date YYYY-MM-DD for the brief; --question "..." [--cik N] for ask)"""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from desk.ask import FilingIndex, answer_question, index_filings
 from desk.brief import save_brief
 from desk.config import get_settings
 from desk.db import Company, Event, FieldRow, Filing, Holding, Sentiment, make_engine
@@ -78,15 +79,38 @@ def print_sentiment(engine: Engine) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=["all", "holdings", "filings", "analyze", "sentiment",
-                                        "brief"], required=True)
+                                        "index", "brief", "ask"], required=True)
     ap.add_argument("--date", type=date.fromisoformat, default=None,
                     help="brief only: YYYY-MM-DD (default today)")
+    ap.add_argument("--question", help="ask only: the question")
+    ap.add_argument("--cik", type=int, default=None, help="ask only: limit to one company")
     args = ap.parse_args()
     setup_logging()
     s = get_settings()
     engine = make_engine(s)
     if args.stage == "all":
         print(json.dumps(run_all(s, engine), indent=2))
+        return
+    if args.stage == "index":
+        ix = index_filings(s, engine, FilingIndex(s.data_dir / "chroma"))
+        print(f"indexed {ix.filings} new filing(s), {ix.chunks} chunk(s); "
+              f"already indexed: {ix.already_indexed}")
+        return
+    if args.stage == "ask":
+        if not args.question:
+            ap.error("--stage ask needs --question")
+        out = answer_question(s, get_llm(s), FilingIndex(s.data_dir / "chroma"),
+                              args.question, cik=args.cik)
+        print(f"Q: {out.question}\nA: {out.answer}")
+        for c in out.citations:
+            mark = "verified" if c.verified else "UNVERIFIED"
+            print(f"  [{mark} {c.score:.0f}] {c.ticker or c.company} {c.accession}: "
+                  f"\"{c.quote}\"")
+        if out.warning:
+            print(f"WARNING: {out.warning}")
+        print("sources: " + ", ".join(f"{x.ticker or x.company} {x.accession} ({x.source}, "
+                                       f"distance {x.distance})" for x in out.sources))
+        print(f"tokens in/out: {out.tokens_in}/{out.tokens_out}")
         return
     if args.stage == "brief":
         with Session(engine) as db:

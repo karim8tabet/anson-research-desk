@@ -13,3 +13,4 @@ transformers~=5.26
 fastapi~=0.165
 uvicorn~=0.55
 apscheduler~=3.11
+chromadb~=1.5

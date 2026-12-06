@@ -1,4 +1,5 @@
 import { useRoute, type Route } from "./router";
+import { AskView } from "./views/Ask";
 import { BriefView } from "./views/Brief";
 import { CompanyView } from "./views/Company";
 import { EventsView } from "./views/Events";
@@ -9,6 +10,7 @@ const NAV: { page: Route["page"]; label: string }[] = [
   { page: "holdings", label: "Holdings" },
   { page: "brief", label: "Morning Brief" },
   { page: "events", label: "Event feed" },
+  { page: "ask", label: "Ask" },
   { page: "status", label: "Status" },
 ];
 
@@ -34,6 +36,7 @@ export function App() {
         {route.page === "holdings" && <HoldingsView />}
         {route.page === "brief" && <BriefView />}
         {route.page === "events" && <EventsView />}
+        {route.page === "ask" && <AskView />}
         {route.page === "status" && <StatusView />}
         {route.page === "company" && <CompanyView cik={route.cik} />}
       </main>
