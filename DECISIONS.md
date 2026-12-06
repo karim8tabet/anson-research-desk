@@ -65,3 +65,13 @@ One line per choice: what, and why.
 - Separate `sentiment` table instead of new columns on `events`: SQLite can't add columns via create_all, and re-running sentiment never touches LLM results.
 - Disagreement = labels differ. Live: 10/38. Typical pattern: FinBERT reads upbeat release wording (TMC +0.18) while the LLM weighs the facts (net loss -> negative); or FinBERT sees only neutral legal text in short 8-Ks (Tesla vote, Uniti credit line).
 - pip-audit can't audit the CPU torch build (it comes from download.pytorch.org, not PyPI); everything else: no known vulnerabilities.
+
+## M7 – API (2026-12-06)
+- M6 (evaluation) deferred by user decision: it needs 30 hand-labelled filings; API and dashboard first so there is something to demo.
+- FastAPI: request validation (bad dates -> 422), response models and free interactive docs at /docs.
+- Only endpoints with real data now; /brief, /ask, /ownership are added in M9-M11 instead of returning placeholders.
+- Read endpoints never call SEC or the LLM: the page stays fast and costs nothing; only the pipeline does network work.
+- POST /pipeline/run uses a background thread plus a lock: returns 202 at once, a second click gets 409 instead of a duplicate run; failures are kept and shown on /pipeline/status.
+- No auth yet: local tool. Before deploying (M12) the trigger endpoint needs a token, since it spends LLM quota.
+- CORS allows only the Vite dev server (localhost:5173).
+- Tests override the DB dependency with a temp SQLite seeded from the real Match Group 8-K; the pipeline is faked in trigger tests so they don't hit SEC or Groq.

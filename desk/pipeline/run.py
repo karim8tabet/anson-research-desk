@@ -1,8 +1,9 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage holdings|filings|analyze|sentiment"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|analyze|sentiment"""
 
 from __future__ import annotations
 
 import argparse
+import json
 
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
@@ -14,6 +15,7 @@ from desk.llm import get_llm
 from desk.log import setup_logging
 from desk.pipeline.analyze import run_analyze
 from desk.pipeline.filings import run_filings
+from desk.pipeline.full import run_all
 from desk.pipeline.holdings import run_holdings
 from desk.pipeline.sentiment import run_sentiment
 from desk.sec.client import SecClient
@@ -72,12 +74,15 @@ def print_sentiment(engine: Engine) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["holdings", "filings", "analyze", "sentiment"],
+    ap.add_argument("--stage", choices=["all", "holdings", "filings", "analyze", "sentiment"],
                     required=True)
     args = ap.parse_args()
     setup_logging()
     s = get_settings()
     engine = make_engine(s)
+    if args.stage == "all":
+        print(json.dumps(run_all(s, engine), indent=2))
+        return
     with SecClient(s) as sec:
         if args.stage == "holdings":
             r = run_holdings(s, sec, engine)
