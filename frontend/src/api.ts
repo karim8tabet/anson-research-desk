@@ -1,0 +1,114 @@
+// Types mirror desk/api/schemas.py. All requests go to /api, which Vite forwards to FastAPI.
+
+export interface Field {
+  name: string;
+  value: string;
+  quote: string;
+  quote_score: number;
+  verified: boolean;
+}
+
+export interface EventBrief {
+  accession: string;
+  filed_at: string;
+  form: string;
+  event_type: string;
+  summary: string;
+  tone_llm: string;
+  finbert_score: number | null;
+  finbert_label: string | null;
+  sentiment_disagrees: boolean | null;
+  verified: boolean;
+}
+
+export interface EventOut extends EventBrief {
+  cik: number;
+  company: string;
+  ticker: string | null;
+  items: string[];
+  rule_type: string;
+  url: string;
+  ex99_url: string | null;
+  tone_reason: string;
+  tone_quote: string;
+  fields: Field[];
+}
+
+export interface Holding {
+  rank: number;
+  report_date: string;
+  cusip: string;
+  name: string;
+  ticker: string | null;
+  cik: number | null;
+  value_usd: number;
+  shares: number;
+  needs_review: boolean;
+  review_reason: string | null;
+  events: number;
+  unverified_fields: number;
+  latest_event: EventBrief | null;
+}
+
+export interface Company {
+  cik: number;
+  name: string;
+  ticker: string | null;
+  sec_name: string | null;
+  holding: Holding | null;
+  events: EventOut[];
+}
+
+export interface Run {
+  id: number;
+  stage: string;
+  started_at: string;
+  finished_at: string | null;
+  filings_processed: number;
+  llm_calls: number;
+  llm_tokens_in: number;
+  llm_tokens_out: number;
+  cost_usd: number;
+  errors: string[];
+}
+
+export interface PipelineStatus {
+  running: boolean;
+  started_at: string | null;
+  finished_at: string | null;
+  last_summary: Record<string, unknown> | null;
+  last_error: string | null;
+}
+
+export const EVENT_TYPES = [
+  "M&A",
+  "Financing",
+  "Earnings/Guidance",
+  "Management change",
+  "Activism/Proxy",
+  "Legal/Regulatory",
+  "Other",
+];
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api${path}`, init);
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`${res.status} ${res.statusText}: ${body}`);
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  holdings: () => request<Holding[]>("/holdings"),
+  events: (q: { type?: string; cik?: string; since?: string } = {}) => {
+    const params = new URLSearchParams(
+      Object.entries(q).filter((e): e is [string, string] => Boolean(e[1])),
+    );
+    return request<EventOut[]>(`/events?${params}`);
+  },
+  company: (cik: number) => request<Company>(`/companies/${cik}`),
+  runs: () => request<Run[]>("/runs"),
+  pipelineStatus: () => request<PipelineStatus>("/pipeline/status"),
+  runPipeline: () => request<PipelineStatus>("/pipeline/run", { method: "POST" }),
+};

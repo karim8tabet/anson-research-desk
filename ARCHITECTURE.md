@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify), M5 (sentiment), M7 (API)** done. M6 (evaluation) waits for hand labels. Later milestones add sections here.
+Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify), M5 (sentiment), M7 (API), M8 (dashboard: 4 of 7 views)** done. M6 (evaluation) waits for hand labels. Later milestones add sections here.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -93,6 +93,18 @@ nothing new makes no LLM calls (verified live: 0 processed, seconds).
 
 Read endpoints only read SQLite (`desk/api/queries.py` -> Pydantic models in `schemas.py`).
 `/brief` (M9), `/ask` (M10) and `/ownership` (M11) arrive with their milestones.
+
+## M8 dashboard (`frontend/`, React + TypeScript + Vite + Recharts)
+Dev: `uvicorn desk.api.main:app --port 8000` and `npm --prefix frontend run dev` -> http://localhost:5173.
+The browser calls `/api/...` on the Vite server, which forwards to FastAPI (same origin, no CORS).
+| View (hash route) | Shows |
+|---|---|
+| Holdings `#/holdings` | sortable table: rank, company, value, event count, latest event, LLM tone + FinBERT badge, disagreement and unverified warnings |
+| Event feed `#/events` | filters (type, company, since); cards with summary, fields (click to see the exact quote, ✓/⚠), "why positive?" tone reason, SEC links |
+| Company `#/company/<cik>` | holding info, sentiment-over-time chart (FinBERT line, LLM tone dashed), full timeline |
+| Status `#/status` | last run, filings, errors, cost; run history; "Run pipeline now" (polls every 3 s while running) |
+Brief, Ask and Ownership views arrive with M9-M11 (their API endpoints don't exist yet).
+`src/api.ts` mirrors `desk/api/schemas.py`; `src/router.ts` is a 30-line hash router.
 
 ## Modules
 | File | Role |

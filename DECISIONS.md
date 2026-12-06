@@ -75,3 +75,14 @@ One line per choice: what, and why.
 - No auth yet: local tool. Before deploying (M12) the trigger endpoint needs a token, since it spends LLM quota.
 - CORS allows only the Vite dev server (localhost:5173).
 - Tests override the DB dependency with a temp SQLite seeded from the real Match Group 8-K; the pipeline is faked in trigger tests so they don't hit SEC or Groq.
+
+## M8 – dashboard (2026-12-06)
+- Four of seven views now (Holdings, Event feed, Company, Status); Brief, Ask, Ownership come with the milestones that create their data, not as empty screens.
+- Vite dev proxy `/api` -> FastAPI: one origin for the browser, so no CORS in development.
+- Hash routes (`#/company/1045810`) instead of a router library: shareable links, works on any static host, ~30 lines.
+- No UI kit: plain CSS, dense tables, tabular numbers; badges for tone (LLM), score (FinBERT), "disagree" and "⚠ unverified".
+- Quotes hidden behind a click on each field: the card stays short, proof is one click away; unverified fields are tinted amber.
+- Both sentiment signals shown side by side (badges and chart), never merged into one number.
+- Holdings header says "these 15 total $544.8M", not just the total, so it isn't read as the whole $1.82B 13F.
+- Frontend tests: Vitest + Testing Library (sorting, warnings, quote expand, disagreement badge, routes); CI runs typecheck, tests and build.
+- Checked live in a browser against the real API: all four views, the M&A filter, quote expansion, and "Run pipeline now" (run #4 appeared, button re-enabled).

@@ -1,0 +1,134 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { EventOut, Holding } from "./api";
+import { EventCard } from "./components";
+import { shortDate, usd } from "./format";
+import { parseRoute } from "./router";
+import { HoldingsTable, sortHoldings } from "./views/Holdings";
+
+// Values taken from the live pipeline run (Anson 13F for 2026-09-30, Five9 8-K of 2026-11-24).
+const five9Event: EventOut = {
+  accession: "0001193125-26-475778",
+  filed_at: "2026-11-24",
+  form: "8-K",
+  event_type: "M&A",
+  summary: "Five9 completed its acquisition of Level AI, paying $325.0 million in cash.",
+  tone_llm: "positive",
+  finbert_score: 0.44,
+  finbert_label: "positive",
+  sentiment_disagrees: false,
+  verified: false,
+  cik: 1288847,
+  company: "Five9 Inc",
+  ticker: "FIVN",
+  items: ["2.01", "7.01", "9.01"],
+  rule_type: "M&A",
+  url: "https://www.sec.gov/Archives/edgar/data/1288847/000119312526475778/d433495d8k.htm",
+  ex99_url: null,
+  tone_reason: "Completing an acquisition expands the business.",
+  tone_quote: "the Company paid an aggregate purchase price of $325.0 million in cash",
+  fields: [
+    {
+      name: "deal_value",
+      value: "$325.0 million",
+      quote: "the Company paid an aggregate purchase price of $325.0 million in cash",
+      quote_score: 100,
+      verified: true,
+    },
+    {
+      name: "expected_close",
+      value: "October 13, 2026",
+      quote: "effective as of the Separation Date",
+      quote_score: 100,
+      verified: false,
+    },
+  ],
+};
+
+const holding = (rank: number, name: string, value: number, extra: Partial<Holding> = {}) =>
+  ({
+    rank,
+    report_date: "2026-09-30",
+    cusip: `C${rank}`,
+    name,
+    ticker: name.slice(0, 4).toUpperCase(),
+    cik: 1000 + rank,
+    value_usd: value,
+    shares: 1,
+    needs_review: false,
+    review_reason: null,
+    events: rank,
+    unverified_fields: 0,
+    latest_event: null,
+    ...extra,
+  }) satisfies Holding;
+
+const rows = [
+  holding(1, "Five9 Inc", 85_007_349, { unverified_fields: 1, latest_event: five9Event }),
+  holding(2, "SPS Commerce Inc", 76_711_244),
+  holding(3, "Cantor Equity Partners I Inc", 21_968_108, {
+    cik: null,
+    needs_review: true,
+    review_reason: "ambiguous",
+  }),
+];
+
+describe("format", () => {
+  it("formats money and dates", () => {
+    expect(usd(85_007_349)).toBe("$85.0M");
+    expect(usd(1_824_108_184)).toBe("$1.82B");
+    expect(shortDate("2026-11-24")).toBe("Nov 24, 2026");
+  });
+});
+
+describe("router", () => {
+  it("parses hash routes", () => {
+    expect(parseRoute("#/company/1045810")).toEqual({ page: "company", cik: 1045810 });
+    expect(parseRoute("#/events")).toEqual({ page: "events" });
+    expect(parseRoute("")).toEqual({ page: "holdings" });
+    expect(parseRoute("#/company/abc")).toEqual({ page: "holdings" });
+  });
+});
+
+describe("holdings table", () => {
+  it("sorts by any column", () => {
+    expect(sortHoldings(rows, "value_usd", true).map((h) => h.rank)).toEqual([3, 2, 1]);
+    expect(sortHoldings(rows, "name", true).map((h) => h.rank)).toEqual([3, 1, 2]);
+  });
+
+  it("re-sorts when a header is clicked", () => {
+    render(<HoldingsTable rows={rows} />);
+    const firstName = () => within(screen.getAllByRole("row")[1]).getAllByRole("cell")[1];
+    expect(firstName()).toHaveTextContent("Five9");
+    fireEvent.click(screen.getByRole("button", { name: /Value/ })); // largest first
+    expect(firstName()).toHaveTextContent("Five9");
+    fireEvent.click(screen.getByRole("button", { name: /Value/ })); // smallest first
+    expect(firstName()).toHaveTextContent("Cantor");
+  });
+
+  it("shows warnings and links matched companies only", () => {
+    render(<HoldingsTable rows={rows} />);
+    expect(screen.getByText("⚠ 1 unverified")).toBeInTheDocument();
+    expect(screen.getByText("CIK needs review")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Five9 Inc" })).toHaveAttribute("href", "#/company/1001");
+    expect(screen.queryByRole("link", { name: /Cantor/ })).toBeNull();
+  });
+});
+
+describe("event card", () => {
+  it("shows fields, marks unverified ones, and expands quotes", () => {
+    render(<EventCard e={five9Event} />);
+    expect(screen.getByText("$325.0 million")).toBeInTheDocument();
+    expect(screen.getByText("✓ verified")).toBeInTheDocument();
+    expect(screen.getByText("⚠ unverified (100)")).toBeInTheDocument();
+    expect(screen.queryByText(/aggregate purchase price/)).toBeNull();
+    fireEvent.click(screen.getByText("$325.0 million"));
+    expect(screen.getByText(/aggregate purchase price of \$325.0 million/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /SEC filing/ })).toHaveAttribute("href", five9Event.url);
+  });
+
+  it("flags FinBERT/LLM disagreement", () => {
+    render(<EventCard e={{ ...five9Event, sentiment_disagrees: true, finbert_label: "neutral" }} />);
+    expect(screen.getByText("disagree")).toBeInTheDocument();
+  });
+});
