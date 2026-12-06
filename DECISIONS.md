@@ -15,3 +15,14 @@ One line per choice: what, and why.
 - `httpx.MockTransport` for tests instead of respx: built in, no extra dependency.
 - Settings fail fast if `SEC_USER_AGENT` lacks a name and email (SEC requirement).
 - Dependencies added per milestone, not up front (SQLAlchemy/RapidFuzz arrive in M2).
+
+## M2 – holdings (2026-12-06)
+- `companies` keyed by CUSIP, not CIK (spec): 13F gives CUSIP; CIK is only known after matching and may stay NULL.
+- Equity = no putCall, share type SH, titleOfClass in {Equity, ADR} (configurable); titleOfClass is filer free text, so an explicit allow-list beats guessing from words.
+- Sum rows by CUSIP before ranking: one issuer can appear on several rows (different managers/discretion).
+- Latest original 13F-HR; a same-period 13F-HR/A is logged and listed, not merged (it can restate or only add rows).
+- 13F `value` used as dollars (SEC switched from thousands in 2023); test checks the sum against the cover page total.
+- Matcher: unique exact normalized name is accepted; fuzzy needs >= 92 and a 3-point gap over any other CIK. A wrong CIK poisons every later step, so doubt goes to review.
+- Exact-match rule added after the live run flagged "Cantor Equity Partners I" vs "IV" (100 vs 98): identical after normalization is not a guess.
+- Stdlib ElementTree for 13F XML: no new dependency; source is SEC.
+- Test fixtures are real EDGAR responses (or subsets of them), never hand-made filings.

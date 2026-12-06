@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold)** done. Later milestones add sections here.
+Status: **M1 (scaffold), M2 (holdings)** done. Later milestones add sections here.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -21,6 +21,21 @@ Status: **M1 (scaffold)** done. Later milestones add sections here.
                        Usage: calls, tokens in/out, retries (written to `runs` in M4)
 ```
 
+## M2 holdings pipeline (`python -m desk.pipeline.run --stage holdings`)
+```
+Anson submissions JSON ─> latest 13F-HR (13F-HR/A for same period: logged, not merged)
+  └─> filing index.json ─> the one non-primary .xml = info table
+        └─> parse rows (namespace-agnostic) ─> keep equity: no putCall, SH, class in {Equity, ADR}
+              └─> sum by CUSIP ─> rank by value ─> top 15
+                    └─> CompanyMatcher(company_tickers.json) ─> companies + holdings (SQLite)
+```
+Matching: normalize names (uppercase, drop INC/CORP/CO/LTD/...); a unique exact normalized match is
+accepted; otherwise RapidFuzz `token_sort_ratio` >= 92 and no other CIK within 3 points.
+Anything else: `cik=NULL, needs_review=True` plus a reason, printed as the review list.
+
+Tables: `companies(cusip PK, name, cik, ticker, matched_title, match_score, needs_review, review_reason)`,
+`holdings(report_date+cusip PK, accession, value_usd, shares, rank)`. Re-running replaces that period's rows.
+
 ## Modules
 | File | Role |
 |---|---|
@@ -28,6 +43,11 @@ Status: **M1 (scaffold)** done. Later milestones add sections here.
 | `desk/log.py` | logging format; silences httpx request logs |
 | `desk/sec/client.py` | the only code that talks to SEC |
 | `desk/llm.py` | the only code that talks to an LLM |
+| `desk/db.py` | SQLAlchemy models + engine (data/desk.sqlite) |
+| `desk/sec/parse.py` | pure parsers: submissions rows, 13F info table |
+| `desk/pipeline/match.py` | 13F name -> CIK matcher |
+| `desk/pipeline/holdings.py` | M2 stage |
+| `desk/pipeline/run.py` | CLI entry point for stages |
 
 ## Checks
 - `python -m desk.sec.client`: fetches Anson's submissions JSON, then reads it again from cache

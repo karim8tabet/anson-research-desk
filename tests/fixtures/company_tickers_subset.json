@@ -1,0 +1,67 @@
+{
+"1": {
+"cik_str": 1045810,
+"ticker": "NVDA",
+"title": "NVIDIA CORP"
+},
+"5": {
+"cik_str": 1318605,
+"ticker": "TSLA",
+"title": "Tesla, Inc."
+},
+"1517": {
+"cik_str": 1174169,
+"ticker": "AQN",
+"title": "ALGONQUIN POWER & UTILITIES CORP."
+},
+"2132": {
+"cik_str": 1288847,
+"ticker": "FIVN",
+"title": "Five9, Inc."
+},
+"2379": {
+"cik_str": 1798562,
+"ticker": "TMC",
+"title": "TMC the metals Co Inc."
+},
+"3053": {
+"cik_str": 2034267,
+"ticker": "CEPF",
+"title": "Cantor Equity Partners IV, Inc."
+},
+"3593": {
+"cik_str": 2034266,
+"ticker": "CEPV",
+"title": "Cantor Equity Partners V, Inc."
+},
+"3616": {
+"cik_str": 2087965,
+"ticker": "CAES",
+"title": "Cantor Equity Partners VII, Inc."
+},
+"3800": {
+"cik_str": 2027708,
+"ticker": "CEPO",
+"title": "Cantor Equity Partners I, Inc."
+},
+"4156": {
+"cik_str": 1701758,
+"ticker": "LOVE",
+"title": "Lovesac Co"
+},
+"4328": {
+"cik_str": 2089536,
+"ticker": "CEPS",
+"title": "Cantor Equity Partners VI, Inc."
+},
+"8507": {
+"cik_str": 1174169,
+"ticker": "AGQPF",
+"title": "ALGONQUIN POWER & UTILITIES CORP."
+},
+"8509": {
+"cik_str": 1174169,
+"ticker": "AQNB",
+"title": "ALGONQUIN POWER & UTILITIES CORP."
+}
+}

@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     anson_cik: int = 1491072
     top_n_holdings: int = 15
     filing_lookback_days: int = 90
+    # 13F titleOfClass values that count as common equity (filer-specific free text;
+    # Anson uses "Equity" and "ADR"). Options, warrants, ETFs and units are skipped.
+    equity_classes: set[str] = {"Equity", "ADR"}
+    match_min_score: float = 92.0
+    match_min_gap: float = 3.0
 
     # SEC client
     sec_max_rps: float = Field(8.0, gt=0, le=10)  # SEC limit is 10/s; keep a margin
