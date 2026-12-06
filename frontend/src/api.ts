@@ -109,6 +109,39 @@ export interface Brief {
   last_run: Run | null;
 }
 
+export interface AskCitation {
+  accession: string;
+  company: string;
+  ticker: string | null;
+  quote: string;
+  verified: boolean;
+  score: number;
+  url: string | null;
+}
+
+export interface AskSource {
+  accession: string;
+  company: string;
+  ticker: string | null;
+  form: string;
+  filed_at: string;
+  source: string;
+  distance: number;
+  text: string;
+  url: string;
+}
+
+export interface AskOut {
+  question: string;
+  found: boolean;
+  answer: string;
+  citations: AskCitation[];
+  sources: AskSource[];
+  warning: string | null;
+  tokens_in: number;
+  tokens_out: number;
+}
+
 export const EVENT_TYPES = [
   "M&A",
   "Financing",
@@ -138,6 +171,12 @@ export const api = {
   },
   company: (cik: number) => request<Company>(`/companies/${cik}`),
   brief: (day: string) => request<Brief>(`/brief?date=${day}`),
+  ask: (question: string, cik: number | null) =>
+    request<AskOut>("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, cik }),
+    }),
   runs: () => request<Run[]>("/runs"),
   pipelineStatus: () => request<PipelineStatus>("/pipeline/status"),
   runPipeline: () => request<PipelineStatus>("/pipeline/run", { method: "POST" }),

@@ -19,14 +19,17 @@ from apscheduler.triggers.cron import CronTrigger
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from desk.api import queries
 from desk.api.schemas import CompanyOut, EventOut, HoldingOut, PipelineStatus, RunOut
+from desk.ask import AskOut, FilingIndex, answer_question
 from desk.brief import Brief, build_brief, render_html
 from desk.config import Settings, get_settings
 from desk.db import make_engine
+from desk.llm import LLMClient, LLMError, LLMRateLimited, get_llm
 from desk.log import setup_logging
 from desk.pipeline import full
 
@@ -100,6 +103,35 @@ def get_brief(db: DB, day: Annotated[date | None, Query(alias="date")] = None,
     format=html returns a standalone page that can be printed or emailed."""
     b = build_brief(db, day or datetime.now().date())
     return HTMLResponse(render_html(b)) if format == "html" else b
+
+
+@lru_cache
+def get_index() -> FilingIndex:
+    return FilingIndex(get_settings().data_dir / "chroma")
+
+
+@lru_cache
+def get_ask_llm() -> LLMClient:
+    return get_llm(get_settings())
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    cik: int | None = None  # limit the search to one company
+
+
+@app.post("/ask", response_model=AskOut)
+def ask(body: AskIn, index: Annotated[FilingIndex, Depends(get_index)],
+        llm: Annotated[LLMClient, Depends(get_ask_llm)],
+        settings: Annotated[Settings, Depends(get_settings)]) -> AskOut:
+    """Answer from the collected filings only, with checked quotes; otherwise
+    "Not found in the filings." Costs one LLM call (cached for repeated questions)."""
+    try:
+        return answer_question(settings, llm, index, body.question.strip(), cik=body.cik)
+    except LLMRateLimited as e:
+        raise HTTPException(503, f"LLM rate limit reached, try later: {e}") from e
+    except LLMError as e:
+        raise HTTPException(502, f"LLM error: {e}") from e
 
 
 @app.get("/runs", response_model=list[RunOut])

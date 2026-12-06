@@ -104,7 +104,8 @@ The browser calls `/api/...` on the Vite server, which forwards to FastAPI (same
 | Company `#/company/<cik>` | holding info, sentiment-over-time chart (FinBERT line, LLM tone dashed), full timeline |
 | Status `#/status` | last run, filings, errors, cost; run history; "Run pipeline now" (polls every 3 s while running) |
 | Morning Brief `#/brief` | filings since the previous business day: needs-attention list, companies by position size, quiet holdings; date picker, print/PDF, email-ready HTML link |
-Ask and Ownership views arrive with M10-M11 (their API endpoints don't exist yet).
+| Ask `#/ask` | question box, optional company filter, answer with verified/unverified citations linking to SEC, "show sources" toggle with the retrieved passages |
+The Ownership view arrives with M11 (its API endpoint doesn't exist yet).
 `src/api.ts` mirrors `desk/api/schemas.py`; `src/router.ts` is a 30-line hash router.
 
 ## Modules
@@ -123,7 +124,8 @@ Ask and Ownership views arrive with M10-M11 (their API endpoints don't exist yet
 | `desk/pipeline/verify.py` | quote and number checks (pure code) |
 | `desk/pipeline/analyze.py` | M4 stage; writes events, fields, runs |
 | `desk/pipeline/sentiment.py` | M5 stage: FinBERT score + disagreement flag |
-| `desk/pipeline/full.py` | all stages in order, then saves the brief |
+| `desk/pipeline/full.py` | all stages in order, indexes new filings for Ask, then saves the brief |
+| `desk/ask.py` | M10 Ask (RAG): 180-word chunks in ChromaDB (embedded, data/chroma/), local embeddings, cited answers with quote checks |
 | `desk/brief.py` | M9 Morning Brief: built from stored, checked data (no LLM); JSON + standalone HTML in data/briefs/ |
 | `desk/api/main.py` | FastAPI app and routes |
 | `desk/api/queries.py` | DB rows -> response models |
@@ -134,6 +136,14 @@ Ask and Ownership views arrive with M10-M11 (their API endpoints don't exist yet
 - `python -m desk.sec.client`: fetches Anson's submissions JSON, then reads it again from cache
 - `python -m desk.llm`: one tiny real LLM call
 - `python -m desk.pipeline.run --stage brief [--date YYYY-MM-DD]`: writes that day's brief
+- `python -m desk.pipeline.run --stage ask --question "..."`: one cited answer from the terminal
+
+## Ask (M10)
+1. Index: each filing's press release and body -> 180-word chunks (30-word overlap) -> all-MiniLM-L6-v2 embeddings (local ONNX model, CPU) -> ChromaDB with accession/company/form/date/url metadata. New filings only; runs inside the pipeline (`--stage index` alone).
+2. Question -> same embedding -> 8 nearest chunks (optionally one company via `cik`).
+3. LLM (prompt `ask-v1`) answers only from those numbered excerpts with accession + verbatim quote per fact, or `found=false`.
+4. Code checks each quote against the retrieved text of the cited accession (`verify.check_field`); not-found answers are replaced by exactly "Not found in the filings."; unverified citations produce a warning.
+`POST /ask {question, cik?}`; CLI `--stage ask --question "..." [--cik N]`.
 
 ## Schedule (M9)
 `SCHEDULE_ENABLED=true` starts an APScheduler job inside the API process: weekdays at `SCHEDULE_TIME` (default 06:30, `SCHEDULE_TIMEZONE` America/Toronto) it calls the same `start_pipeline_run()` as the button, so the schedule and a click can never run at once. The run ends by saving the brief. `GET /brief?date=&format=json|html` serves it.

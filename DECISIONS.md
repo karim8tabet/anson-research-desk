@@ -96,3 +96,14 @@ One line per choice: what, and why.
 - JSON field is `day`, not `date`: a field named `date` hides the `date` type in Pydantic/mypy.
 - Brief built per request from the DB (cheap SQLite reads); files in data/briefs/ are an archive of what each run produced.
 - Checked live: Nov 25 brief shows 4 real events (Five9 acquisition first, rank #1), one FinBERT/LLM disagreement flagged.
+
+## M10 – Ask / RAG (2026-12-06)
+- ChromaDB (spec) used embedded only (PersistentClient, a local folder), telemetry off. pip-audit lists 4 open advisories in chromadb 1.5.9 with no fix yet (CVE-2026-45829 critical, -45830, -45831, -45833): all in Chroma's server HTTP API and auth providers, which we never start. Decided with the user to keep it; re-check before deploying (M12).
+- Embeddings computed by us (Chroma's bundled all-MiniLM-L6-v2, ONNX on CPU, ~80 MB once) and passed in; tests inject a word-hash embedder so CI downloads nothing.
+- Chunks are 180 words, not the spec's ~500: the model reads only 256 tokens (~190 words), so 500-word chunks left 60% of each chunk unsearchable. Live symptom: "What dividend did Match Group declare?" -> "Not found" (the sentence was at word 354). After the fix: answered with 2 verified quotes. 728 chunks for 38 filings; 8 retrieved per question.
+- The LLM may answer only from the numbered excerpts; when it says found=false the answer text is replaced by exactly "Not found in the filings." so a guess can't slip through.
+- Every citation is checked in code against the retrieved text of the accession it names (same check as M4 fields); a citation to an accession that wasn't retrieved is unverified. Unverified citations are shown with a warning, never hidden.
+- Quotes joined with "..." still appear despite the prompt; as in M4, each piece must match on its own.
+- Answers are cached per question + retrieved chunk ids, so asking again costs nothing.
+- Live: Five9/Level AI $325M (verified), Lionsgate executive contracts with company filter (3 verified), Anson's return -> "Not found in the filings."
+- Dev note: when Vite restarts itself after a branch switch, its /api proxy can stop working (requests get index.html); restart the dev server.

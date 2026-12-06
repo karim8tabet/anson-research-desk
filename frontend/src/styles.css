@@ -110,6 +110,14 @@ button.link { all: unset; color: var(--accent); cursor: pointer; }
 .attention { list-style: none; padding: 0; margin: 0; }
 .attention-item { border-left: 3px solid #d97706; padding: 6px 10px; margin-bottom: 6px; }
 
+.ask-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; max-width: 760px; }
+.ask-form textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+.answer .summary { font-size: 15px; }
+.citation-head { padding: 6px 8px 0; }
+.sources { margin: 8px 0 0; padding-left: 20px; }
+.sources li { margin-bottom: 10px; }
+.source-text { margin: 4px 0 0; font-size: 12px; color: var(--muted); white-space: pre-wrap; max-height: 9em; overflow: auto; }
+
 @media print {
   .nav, .filters, button { display: none !important; }
   body, :root { background: #fff; }

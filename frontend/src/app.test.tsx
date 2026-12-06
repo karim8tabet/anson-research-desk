@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Brief, EventOut, Holding } from "./api";
+import type { AskOut, Brief, EventOut, Holding } from "./api";
 import { EventCard } from "./components";
 import { shortDate, usd } from "./format";
 import { parseRoute } from "./router";
+import { AskView } from "./views/Ask";
 import { BriefView, today } from "./views/Brief";
 import { HoldingsTable, sortHoldings } from "./views/Holdings";
 
@@ -87,6 +88,7 @@ describe("router", () => {
     expect(parseRoute("#/company/1045810")).toEqual({ page: "company", cik: 1045810 });
     expect(parseRoute("#/events")).toEqual({ page: "events" });
     expect(parseRoute("#/brief")).toEqual({ page: "brief" });
+    expect(parseRoute("#/ask")).toEqual({ page: "ask" });
     expect(parseRoute("")).toEqual({ page: "holdings" });
     expect(parseRoute("#/company/abc")).toEqual({ page: "holdings" });
   });
@@ -186,5 +188,73 @@ describe("morning brief", () => {
     render(<BriefView />);
     fireEvent.click(screen.getByRole("button", { name: /Print/ }));
     expect(print).toHaveBeenCalledOnce();
+  });
+});
+
+describe("ask", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const found: AskOut = {
+    question: "How much did Five9 pay for Level AI?",
+    found: true,
+    answer: "Five9 agreed to acquire Level AI for approximately $325 million in cash.",
+    citations: [
+      {
+        accession: "0001288847-26-000143",
+        company: "Five9 Inc",
+        ticker: "FIVN",
+        quote: "Signed Definitive Agreement to Acquire Level AI for $325.0 million in cash",
+        verified: true,
+        score: 100,
+        url: "https://www.sec.gov/x",
+      },
+    ],
+    sources: [
+      {
+        accession: "0001288847-26-000143",
+        company: "Five9 Inc",
+        ticker: "FIVN",
+        form: "8-K",
+        filed_at: "2026-10-01",
+        source: "press release",
+        distance: 0.31,
+        text: "Five9 Signed Definitive Agreement to Acquire Level AI ...",
+        url: "https://www.sec.gov/x",
+      },
+    ],
+    warning: null,
+    tokens_in: 4923,
+    tokens_out: 147,
+  };
+
+  function stub(answer: AskOut) {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify(url.startsWith("/api/holdings") ? [] : answer)),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  it("posts the question and shows a cited answer with sources on demand", async () => {
+    const fetchMock = stub(found);
+    render(<AskView />);
+    fireEvent.change(screen.getByLabelText("Question"), { target: { value: found.question } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    expect(await screen.findByText(found.answer)).toBeInTheDocument();
+    const call = fetchMock.mock.calls.find((c) => c[0] === "/api/ask");
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ question: found.question, cik: null });
+    expect(screen.getByText("✓ verified")).toBeInTheDocument();
+    expect(screen.queryByText(/Signed Definitive Agreement to Acquire Level AI \.\.\./)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /show sources \(1\)/ }));
+    expect(screen.getByText(/Signed Definitive Agreement to Acquire Level AI \.\.\./)).toBeInTheDocument();
+  });
+
+  it("shows not-found plainly, with no citations", async () => {
+    stub({ ...found, found: false, answer: "Not found in the filings.", citations: [] });
+    render(<AskView />);
+    fireEvent.change(screen.getByLabelText("Question"), { target: { value: "Anson's return?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    expect(await screen.findByText("Not found in the filings.")).toBeInTheDocument();
+    expect(screen.queryByText(/verified/)).toBeNull();
   });
 });
