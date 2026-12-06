@@ -30,7 +30,7 @@ One line per choice: what, and why.
 ## M3 – filings (2026-12-06)
 - Find the press release by the "Type" column of `<accession>-index.html` (EX-99.1), not by file name: names are free-form per filer (`mtch8-k20261102ex991.htm`, `d433495dex991.htm`).
 - Accept `EX-99.1`, `EX-99.01` or a lone `EX-99`; anything else (EX-99.2 slides etc.) is ignored for now.
-- Only 8-Ks (spec). Live run showed Algonquin (Canadian) files 6-K instead, so it has 0 filings; adding "6-K" is one setting, but 6-Ks have no item codes. Left out pending a decision.
+- 8-K and 6-K (user decision): Algonquin (Canadian) files 6-Ks, not 8-Ks, so with 8-K only it showed 0 news. 6-Ks have no item codes, so M4 classifies them with the LLM alone (baseline label "Other").
 - Skip accessions already in `filings`: reruns download nothing new (also cached on disk).
 - One DB transaction per filing: a crash mid-run keeps everything finished so far.
 - Per-filing errors are recorded and printed, never swallowed; nothing is filled in for a failed download.

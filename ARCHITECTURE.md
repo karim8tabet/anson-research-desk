@@ -39,7 +39,7 @@ Tables: `companies(cusip PK, name, cik, ticker, matched_title, match_score, need
 ## M3 filings pipeline (`python -m desk.pipeline.run --stage filings`)
 ```
 latest holdings (companies with a confirmed CIK; unmatched ones skipped and listed)
-  └─> company submissions JSON ─> 8-Ks filed in the last 90 days (form set is configurable)
+  └─> company submissions JSON ─> 8-Ks and 6-Ks filed in the last 90 days (form set is configurable)
         └─> for each new accession (already-saved ones are skipped):
               primary 8-K document ──────────────> data/text/<cik>/<accession>/primary.txt
               <accession>-index.html ─> row typed EX-99.1 (press release) ─> .../ex99_1.txt
