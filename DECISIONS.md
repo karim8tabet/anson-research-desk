@@ -86,3 +86,13 @@ One line per choice: what, and why.
 - Holdings header says "these 15 total $544.8M", not just the total, so it isn't read as the whole $1.82B 13F.
 - Frontend tests: Vitest + Testing Library (sorting, warnings, quote expand, disagreement badge, routes); CI runs typecheck, tests and build.
 - Checked live in a browser against the real API: all four views, the M&A filter, quote expansion, and "Run pipeline now" (run #4 appeared, button re-enabled).
+
+## M9 – Morning Brief and schedule (2026-12-06)
+- The brief adds no new model output: it re-uses stored summaries and only quote-verified fields; unverified fields are listed under "Needs attention" instead of shown as facts.
+- Window = since the previous business day (Monday covers Friday + weekend), matching how a desk reads news each morning.
+- Ordered by position size (13F rank) so the biggest exposures come first; holdings with no filings listed as "quiet" so silence is visible.
+- Standalone HTML with inline CSS: can be emailed or printed to PDF without the dashboard; the dashboard view prints via the browser (no PDF library).
+- Schedule runs inside the API process (APScheduler, already widely used) instead of OS cron/Task Scheduler: one process to deploy, and it shares the run lock with the button. Off by default so tests and dev runs never hit SEC or Groq by surprise.
+- JSON field is `day`, not `date`: a field named `date` hides the `date` type in Pydantic/mypy.
+- Brief built per request from the DB (cheap SQLite reads); files in data/briefs/ are an archive of what each run produced.
+- Checked live: Nov 25 brief shows 4 real events (Five9 acquisition first, rank #1), one FinBERT/LLM disagreement flagged.

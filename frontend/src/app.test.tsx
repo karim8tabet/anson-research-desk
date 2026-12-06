@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import type { EventOut, Holding } from "./api";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Brief, EventOut, Holding } from "./api";
 import { EventCard } from "./components";
 import { shortDate, usd } from "./format";
 import { parseRoute } from "./router";
+import { BriefView, today } from "./views/Brief";
 import { HoldingsTable, sortHoldings } from "./views/Holdings";
 
 // Values taken from the live pipeline run (Anson 13F for 2026-09-30, Five9 8-K of 2026-11-24).
@@ -85,6 +86,7 @@ describe("router", () => {
   it("parses hash routes", () => {
     expect(parseRoute("#/company/1045810")).toEqual({ page: "company", cik: 1045810 });
     expect(parseRoute("#/events")).toEqual({ page: "events" });
+    expect(parseRoute("#/brief")).toEqual({ page: "brief" });
     expect(parseRoute("")).toEqual({ page: "holdings" });
     expect(parseRoute("#/company/abc")).toEqual({ page: "holdings" });
   });
@@ -130,5 +132,59 @@ describe("event card", () => {
   it("flags FinBERT/LLM disagreement", () => {
     render(<EventCard e={{ ...five9Event, sentiment_disagrees: true, finbert_label: "neutral" }} />);
     expect(screen.getByText("disagree")).toBeInTheDocument();
+  });
+});
+
+describe("morning brief", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const brief: Brief = {
+    day: "2026-11-25",
+    window_start: "2026-11-24",
+    window_end: "2026-11-25",
+    generated_at: "2026-11-25T06:31:00",
+    events_count: 1,
+    by_type: { "M&A": 1 },
+    attention: [
+      {
+        accession: five9Event.accession,
+        ticker: "FIVN",
+        company: "Five9 Inc",
+        reason: "unverified field(s): expected_close - check the quote before using",
+      },
+    ],
+    companies: [
+      { rank: 1, name: "Five9 Inc", ticker: "FIVN", cik: 1288847, value_usd: 85_000_000, events: [five9Event] },
+    ],
+    quiet: ["MTCH"],
+    last_run: null,
+  };
+
+  it("uses the local calendar day", () => {
+    expect(today(new Date(2026, 11, 7, 23, 30))).toBe("2026-12-07");
+  });
+
+  it("asks for the chosen day and shows attention, companies and quiet holdings", async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify(brief)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BriefView />);
+    expect(await screen.findByText("Needs attention")).toBeInTheDocument();
+    expect(fetchMock.mock.calls[0][0]).toBe(`/api/brief?date=${today()}`);
+    expect(screen.getByText(/expected_close - check the quote/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Five9 Inc" })).toHaveAttribute("href", "#/company/1288847");
+    expect(screen.getByText("MTCH")).toBeInTheDocument();
+    expect(screen.getByText(/M&A: 1/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Day/), { target: { value: "2026-11-25" } });
+    await screen.findByText("Needs attention");
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/brief?date=2026-11-25");
+  });
+
+  it("prints with the browser", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(brief))));
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    render(<BriefView />);
+    fireEvent.click(screen.getByRole("button", { name: /Print/ }));
+    expect(print).toHaveBeenCalledOnce();
   });
 });

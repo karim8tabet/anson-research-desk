@@ -1,12 +1,15 @@
-"""The whole pipeline in order: holdings -> filings -> analyze -> sentiment."""
+"""The whole pipeline in order: holdings -> filings -> analyze -> sentiment -> brief."""
 
 from __future__ import annotations
 
 import logging
+from datetime import date
 from typing import Any
 
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
 
+from desk.brief import save_brief
 from desk.config import Settings
 from desk.llm import get_llm
 from desk.pipeline.analyze import run_analyze
@@ -26,6 +29,8 @@ def run_all(settings: Settings, engine: Engine) -> dict[str, Any]:
         f = run_filings(settings, sec, engine)
     a = run_analyze(settings, get_llm(settings), engine)
     s = run_sentiment(settings, engine)
+    with Session(engine) as db:
+        brief_path = save_brief(db, date.today(), settings.data_dir / "briefs")
     summary = {
         "holdings": {"report_date": str(h.report_date), "saved": h.saved,
                      "review": len(h.review)},
@@ -33,6 +38,7 @@ def run_all(settings: Settings, engine: Engine) -> dict[str, Any]:
         "analyze": {"run_id": a.run_id, "processed": a.processed, "errors": a.errors,
                     "stopped_early": a.stopped_early},
         "sentiment": {"processed": s.processed, "disagreements": s.disagreements},
+        "brief": str(brief_path),
     }
     log.info("pipeline finished: %s", summary)
     return summary

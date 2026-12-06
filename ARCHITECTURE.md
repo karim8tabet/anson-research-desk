@@ -103,7 +103,8 @@ The browser calls `/api/...` on the Vite server, which forwards to FastAPI (same
 | Event feed `#/events` | filters (type, company, since); cards with summary, fields (click to see the exact quote, ✓/⚠), "why positive?" tone reason, SEC links |
 | Company `#/company/<cik>` | holding info, sentiment-over-time chart (FinBERT line, LLM tone dashed), full timeline |
 | Status `#/status` | last run, filings, errors, cost; run history; "Run pipeline now" (polls every 3 s while running) |
-Brief, Ask and Ownership views arrive with M9-M11 (their API endpoints don't exist yet).
+| Morning Brief `#/brief` | filings since the previous business day: needs-attention list, companies by position size, quiet holdings; date picker, print/PDF, email-ready HTML link |
+Ask and Ownership views arrive with M10-M11 (their API endpoints don't exist yet).
 `src/api.ts` mirrors `desk/api/schemas.py`; `src/router.ts` is a 30-line hash router.
 
 ## Modules
@@ -122,7 +123,8 @@ Brief, Ask and Ownership views arrive with M9-M11 (their API endpoints don't exi
 | `desk/pipeline/verify.py` | quote and number checks (pure code) |
 | `desk/pipeline/analyze.py` | M4 stage; writes events, fields, runs |
 | `desk/pipeline/sentiment.py` | M5 stage: FinBERT score + disagreement flag |
-| `desk/pipeline/full.py` | all stages in order |
+| `desk/pipeline/full.py` | all stages in order, then saves the brief |
+| `desk/brief.py` | M9 Morning Brief: built from stored, checked data (no LLM); JSON + standalone HTML in data/briefs/ |
 | `desk/api/main.py` | FastAPI app and routes |
 | `desk/api/queries.py` | DB rows -> response models |
 | `desk/api/schemas.py` | response models (also the /docs schema) |
@@ -131,4 +133,8 @@ Brief, Ask and Ownership views arrive with M9-M11 (their API endpoints don't exi
 ## Checks
 - `python -m desk.sec.client`: fetches Anson's submissions JSON, then reads it again from cache
 - `python -m desk.llm`: one tiny real LLM call
+- `python -m desk.pipeline.run --stage brief [--date YYYY-MM-DD]`: writes that day's brief
+
+## Schedule (M9)
+`SCHEDULE_ENABLED=true` starts an APScheduler job inside the API process: weekdays at `SCHEDULE_TIME` (default 06:30, `SCHEDULE_TIMEZONE` America/Toronto) it calls the same `start_pipeline_run()` as the button, so the schedule and a click can never run at once. The run ends by saving the brief. `GET /brief?date=&format=json|html` serves it.
 - CI (`.github/workflows/ci.yml`): ruff, mypy, pytest on every PR; no network or secrets needed
