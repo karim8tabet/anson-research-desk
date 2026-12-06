@@ -5,3 +5,4 @@ pydantic-settings~=2.16
 groq~=1.7
 sqlalchemy~=2.1.10
 rapidfuzz~=3.14
+beautifulsoup4~=4.15

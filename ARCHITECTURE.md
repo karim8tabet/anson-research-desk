@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold), M2 (holdings)** done. Later milestones add sections here.
+Status: **M1 (scaffold), M2 (holdings), M3 (filings)** done. Later milestones add sections here.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -36,6 +36,18 @@ Anything else: `cik=NULL, needs_review=True` plus a reason, printed as the revie
 Tables: `companies(cusip PK, name, cik, ticker, matched_title, match_score, needs_review, review_reason)`,
 `holdings(report_date+cusip PK, accession, value_usd, shares, rank)`. Re-running replaces that period's rows.
 
+## M3 filings pipeline (`python -m desk.pipeline.run --stage filings`)
+```
+latest holdings (companies with a confirmed CIK; unmatched ones skipped and listed)
+  └─> company submissions JSON ─> 8-Ks and 6-Ks filed in the last 90 days (form set is configurable)
+        └─> for each new accession (already-saved ones are skipped):
+              primary 8-K document ──────────────> data/text/<cik>/<accession>/primary.txt
+              <accession>-index.html ─> row typed EX-99.1 (press release) ─> .../ex99_1.txt
+              row in `filings` (raw HTML stays in data/cache, path stored in raw_path)
+```
+A failed download is logged and listed in the run summary; the run continues with the next filing.
+Text: BeautifulSoup, scripts/styles and the hidden inline-XBRL header removed, whitespace tidied.
+
 ## Modules
 | File | Role |
 |---|---|
@@ -47,6 +59,7 @@ Tables: `companies(cusip PK, name, cik, ticker, matched_title, match_score, need
 | `desk/sec/parse.py` | pure parsers: submissions rows, 13F info table |
 | `desk/pipeline/match.py` | 13F name -> CIK matcher |
 | `desk/pipeline/holdings.py` | M2 stage |
+| `desk/pipeline/filings.py` | M3 stage |
 | `desk/pipeline/run.py` | CLI entry point for stages |
 
 ## Checks
