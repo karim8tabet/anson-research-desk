@@ -80,6 +80,35 @@ export interface PipelineStatus {
   last_error: string | null;
 }
 
+export interface BriefCompany {
+  rank: number | null;
+  name: string;
+  ticker: string | null;
+  cik: number;
+  value_usd: number | null;
+  events: EventOut[];
+}
+
+export interface AttentionItem {
+  accession: string;
+  ticker: string | null;
+  company: string;
+  reason: string;
+}
+
+export interface Brief {
+  day: string;
+  window_start: string;
+  window_end: string;
+  generated_at: string;
+  events_count: number;
+  by_type: Record<string, number>;
+  attention: AttentionItem[];
+  companies: BriefCompany[];
+  quiet: string[];
+  last_run: Run | null;
+}
+
 export const EVENT_TYPES = [
   "M&A",
   "Financing",
@@ -108,6 +137,7 @@ export const api = {
     return request<EventOut[]>(`/events?${params}`);
   },
   company: (cik: number) => request<Company>(`/companies/${cik}`),
+  brief: (day: string) => request<Brief>(`/brief?date=${day}`),
   runs: () => request<Run[]>("/runs"),
   pipelineStatus: () => request<PipelineStatus>("/pipeline/status"),
   runPipeline: () => request<PipelineStatus>("/pipeline/run", { method: "POST" }),

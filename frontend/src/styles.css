@@ -107,6 +107,9 @@ button.link { all: unset; color: var(--accent); cursor: pointer; }
 .stats div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; }
 .stats strong { font-size: 18px; }
 
+.attention { list-style: none; padding: 0; margin: 0; }
+.attention-item { border-left: 3px solid #d97706; padding: 6px 10px; margin-bottom: 6px; }
+
 @media print {
   .nav, .filters, button { display: none !important; }
   body, :root { background: #fff; }

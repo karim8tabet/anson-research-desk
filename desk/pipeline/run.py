@@ -1,14 +1,17 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|analyze|sentiment"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|analyze|sentiment|brief
+(--date YYYY-MM-DD for the brief)"""
 
 from __future__ import annotations
 
 import argparse
 import json
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from desk.brief import save_brief
 from desk.config import get_settings
 from desk.db import Company, Event, FieldRow, Filing, Holding, Sentiment, make_engine
 from desk.llm import get_llm
@@ -74,14 +77,21 @@ def print_sentiment(engine: Engine) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["all", "holdings", "filings", "analyze", "sentiment"],
-                    required=True)
+    ap.add_argument("--stage", choices=["all", "holdings", "filings", "analyze", "sentiment",
+                                        "brief"], required=True)
+    ap.add_argument("--date", type=date.fromisoformat, default=None,
+                    help="brief only: YYYY-MM-DD (default today)")
     args = ap.parse_args()
     setup_logging()
     s = get_settings()
     engine = make_engine(s)
     if args.stage == "all":
         print(json.dumps(run_all(s, engine), indent=2))
+        return
+    if args.stage == "brief":
+        with Session(engine) as db:
+            path = save_brief(db, args.date or date.today(), s.data_dir / "briefs")
+        print(f"Morning Brief written: {path}")
         return
     with SecClient(s) as sec:
         if args.stage == "holdings":

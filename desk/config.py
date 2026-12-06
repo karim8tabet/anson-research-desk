@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     finbert_max_sentences: int = 150  # keeps CPU time bounded on very long releases
     finbert_threshold: float = 0.1  # |score| above this is positive/negative, else neutral
 
+    # Daily run inside the API process (off by default so tests and dev runs stay quiet)
+    schedule_enabled: bool = False
+    schedule_time: str = "06:30"  # HH:MM, weekdays, before the market opens
+    schedule_timezone: str = "America/Toronto"
+
     @field_validator("sec_user_agent")
     @classmethod
     def _ua_has_contact(cls, v: SecretStr) -> SecretStr:

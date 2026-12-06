@@ -22,3 +22,7 @@ python_version = "3.11"
 packages = ["desk"]
 disallow_untyped_defs = true
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["apscheduler.*"]
+ignore_missing_imports = true  # APScheduler 3.x ships no type hints
