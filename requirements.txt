@@ -1,0 +1,5 @@
+# Runtime dependencies only. Dev tools live in requirements-dev.txt.
+httpx~=0.29.0
+pydantic~=2.14
+pydantic-settings~=2.16
+groq~=1.7
