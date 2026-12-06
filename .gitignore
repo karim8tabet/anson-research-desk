@@ -1,0 +1,14 @@
+# secrets
+.env
+# local data: SEC cache, LLM cache, SQLite
+data/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# node
+node_modules/
+dist/
