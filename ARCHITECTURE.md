@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify), M5 (sentiment)** done. Later milestones add sections here.
+Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify), M5 (sentiment), M7 (API)** done. M6 (evaluation) waits for hand labels. Later milestones add sections here.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -77,6 +77,23 @@ each analyzed filing without a sentiment row
 ```
 FinBERT is loaded once per run (~440 MB, cached by Hugging Face after the first download).
 
+## Full run (`python -m desk.pipeline.run --stage all`, or POST /pipeline/run)
+holdings -> filings -> analyze -> sentiment. Every stage skips work already done, so a rerun with
+nothing new makes no LLM calls (verified live: 0 processed, seconds).
+
+## M7 API (`uvicorn desk.api.main:app`, interactive docs at http://localhost:8000/docs)
+| Endpoint | Returns |
+|---|---|
+| `GET /holdings` | latest 13F top holdings, each with event count, unverified-field count, newest event + sentiment |
+| `GET /events?type=&cik=&since=&limit=` | event feed, newest first, with fields and quotes |
+| `GET /companies/{cik}` | one company: holding + full event timeline (404 if not a holding) |
+| `GET /runs` | recent pipeline runs: filings processed, tokens, cost, errors |
+| `POST /pipeline/run` | starts a full run in a background thread; 202, or 409 if one is running |
+| `GET /pipeline/status` | whether a run is going, its summary or error |
+
+Read endpoints only read SQLite (`desk/api/queries.py` -> Pydantic models in `schemas.py`).
+`/brief` (M9), `/ask` (M10) and `/ownership` (M11) arrive with their milestones.
+
 ## Modules
 | File | Role |
 |---|---|
@@ -93,6 +110,10 @@ FinBERT is loaded once per run (~440 MB, cached by Hugging Face after the first 
 | `desk/pipeline/verify.py` | quote and number checks (pure code) |
 | `desk/pipeline/analyze.py` | M4 stage; writes events, fields, runs |
 | `desk/pipeline/sentiment.py` | M5 stage: FinBERT score + disagreement flag |
+| `desk/pipeline/full.py` | all stages in order |
+| `desk/api/main.py` | FastAPI app and routes |
+| `desk/api/queries.py` | DB rows -> response models |
+| `desk/api/schemas.py` | response models (also the /docs schema) |
 | `desk/pipeline/run.py` | CLI entry point for stages |
 
 ## Checks
