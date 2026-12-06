@@ -1,0 +1,56 @@
+"""All settings in one place. Secrets and scope knobs come from .env / environment."""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Secrets (never logged; SecretStr hides the value in repr)
+    sec_user_agent: SecretStr
+    groq_api_key: SecretStr | None = None
+
+    # Scope
+    anson_cik: int = 1491072
+    top_n_holdings: int = 15
+    filing_lookback_days: int = 90
+
+    # SEC client
+    sec_max_rps: float = Field(8.0, gt=0, le=10)  # SEC limit is 10/s; keep a margin
+    http_timeout_s: float = 20.0
+    http_max_retries: int = 3
+    http_backoff_base_s: float = 1.0
+    index_cache_ttl_hours: float = 6.0  # submissions JSON etc. change; Archives never do
+    data_dir: Path = Path("data")
+
+    # LLM (provider is swappable; only Groq is implemented)
+    llm_provider: Literal["groq"] = "groq"
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_requests_per_minute: int = 30
+    llm_max_json_retries: int = 2
+    llm_max_rate_limit_retries: int = 5
+    llm_max_wait_s: float = 120.0  # a longer wait (e.g. daily cap) stops the run instead
+    llm_max_output_tokens: int = 2048
+
+    @field_validator("sec_user_agent")
+    @classmethod
+    def _ua_has_contact(cls, v: SecretStr) -> SecretStr:
+        # SEC requires "Name email@domain" in the User-Agent.
+        s = v.get_secret_value().strip()
+        if "@" not in s or " " not in s:
+            raise ValueError("SEC_USER_AGENT must look like 'Your Name you@example.com'")
+        return SecretStr(s)
+
+    @property
+    def cache_dir(self) -> Path:
+        return self.data_dir / "cache"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # values come from the environment
