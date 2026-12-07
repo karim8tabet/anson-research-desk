@@ -83,7 +83,7 @@ def test_run_filings_saves_text_and_skips_unmatched(settings: Settings) -> None:
     assert f.items == "2.02,7.01,8.01,9.01" and f.filed_at == date(2026, 11, 2)
     assert "Item 2.02" in Path(f.text_path).read_text(encoding="utf-8")
     assert f.ex99_text_path and Path(f.ex99_text_path).exists()
-    # Forward slashes only: the same DB is read on Windows and in the Linux container.
+    # Forward slashes only: the same DB works on any OS.
     assert "\\" not in f.text_path + f.ex99_text_path + f.raw_path
 
 

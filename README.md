@@ -79,28 +79,26 @@ flowchart LR
 
 What this does and doesn't show: the quote check proves a field is *in* the filing, not that it's the *right* field; accuracy against hand labels is the missing half ([eval/README.md](eval/README.md) has the label format). The 96% rule agreement is a cheap cross-check: where the 8-K item codes name the event, the LLM agrees in 23 of 24 cases. The Ask set is small (6 questions) and only shows the refusal rule works, not recall at scale. Paid-tier cost would be roughly 2.4k input + 0.4k output tokens per filing.
 
-## Run it
+## Run locally
 
-Needs a `.env` (copy `.env.example`): `SEC_USER_AGENT="Your Name you@example.com"` (SEC requires a contact) and `GROQ_API_KEY`.
-
-**Docker** (API + dashboard):
+Needs Python 3.12 and Node 20+. Create a `.env` (copy `.env.example`) with `SEC_USER_AGENT="Your Name you@example.com"` (SEC requires a contact) and `GROQ_API_KEY`.
 
 ```
-docker compose up --build
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt        # add requirements-dev.txt for tests
+npm --prefix frontend install
+.venv\Scripts\python -m desk.pipeline.run --stage all  # first run, ~15 min on the free LLM tier
 ```
 
-Dashboard at http://localhost:8080 (bound to this machine only). Data lives in `./data` (SQLite, SEC cache, filing text, search index, briefs); models download once into a Docker volume. Click **Run pipeline now** on the Status page for the first run (about 15 minutes on the free LLM tier).
-
-**Local development**:
+Then start both servers with one command (Ctrl+C stops both):
 
 ```
-python -m venv .venv && .venv\Scripts\pip install -r requirements-dev.txt
-.venv\Scripts\python -m desk.pipeline.run --stage all
-.venv\Scripts\uvicorn desk.api.main:app --port 8000
-npm --prefix frontend install && npm --prefix frontend run dev    # http://localhost:5173
+.venv\Scripts\python dev.py
 ```
 
-Single stages: `--stage holdings|filings|ownership|analyze|sentiment|index|brief|ask`. Checks: `ruff check .`, `mypy`, `pytest`, `npm test` (CI runs all of them and builds both Docker images).
+or each on its own: `.venv\Scripts\uvicorn desk.api.main:app --port 8000` and `npm --prefix frontend run dev`. Dashboard at http://localhost:5173. On Mac/Linux use `.venv/bin/` instead of `.venv\Scripts\`. Data lives in `./data` (SQLite, SEC cache, filing text, search index, briefs).
+
+Single stages: `--stage holdings|filings|ownership|analyze|sentiment|index|brief|ask`. Checks: `ruff check .`, `mypy`, `pytest`, `npm test` (CI runs all of them).
 
 ## Limitations
 
@@ -109,12 +107,12 @@ Single stages: `--stage holdings|filings|ownership|analyze|sentiment|index|brief
 - **Checked is not correct.** A verified quote proves the text exists in the filing; a person should still review before acting. Accuracy against hand labels (M6) is pending.
 - **Ask** retrieves 8 passages; questions that need many filings at once (e.g. "all financings this quarter") are better served by the event feed.
 - **Ownership**: 7 old free-text reports (one 2020 batch) have no parseable stake and are shown as "not parsed".
-- **Local tool, not a service**: no login; the pipeline trigger has no auth, so the Docker port is bound to localhost. ChromaDB has open advisories for its *server* mode, which is never started here (embedded use only).
+- **Local tool, not a service**: no login; the pipeline trigger has no auth, so the API listens on localhost only. ChromaDB has open advisories for its *server* mode, which is never started here (embedded use only).
 
 ## Roadmap
 
 1. Hand-label 30 filings and report event-type and field accuracy (M6).
-2. Auth on the API and a hosted deployment with a larger instance (FinBERT + index need more than free-tier memory).
+2. Auth on the API, containerize, and a hosted deployment with a larger instance (FinBERT + index need more than free-tier memory).
 3. Earnings transcripts and price reaction around each event.
 4. Alerts (email/Slack) for high-priority event types on the largest positions.
 5. Expand from the top 15 to all 13F equity positions, with per-sector views.

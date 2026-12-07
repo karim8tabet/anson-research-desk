@@ -60,7 +60,7 @@ def fetch_one(settings: Settings, sec: SecClient, cik: int, f: FilingRef) -> Fil
         ex_url = base + ex.filename
         ex_path = _save_text(settings, cik, f.accession, "ex99_1.txt",
                              sec.get_text(ex_url)).as_posix()
-    # Paths stored with forward slashes: they work on Windows and in the Linux container.
+    # Paths stored with forward slashes: the same DB works on any OS.
     return Filing(accession=f.accession, cik=cik, form=f.form, filed_at=f.filed,
                   items=",".join(f.items), url=url,
                   raw_path=cache_path(settings.cache_dir, url).as_posix(),

@@ -1,6 +1,6 @@
 # 2-minute demo script
 
-Before recording: `docker compose up` (or the dev servers), open http://localhost:8080, browser
+Before recording: `.venv\Scripts\python dev.py`, open http://localhost:5173, browser
 at about 1280 px wide, zoom 100%. Have these ready in the Ask box history: the Five9 question.
 Total: about 2:00. Say the words in quotes; the rest is what to click.
 
