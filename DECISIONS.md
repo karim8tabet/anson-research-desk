@@ -116,3 +116,13 @@ One line per choice: what, and why.
 - Issuer for old filings comes from the filing index page ("Subject" company), one extra cached request each; ~640 requests on the first run (2 min), only new filings after.
 - Lag note on the page: 13D/13G are filed days to weeks after the change, so internal records are always ahead.
 - Tests that call run_all stub every stage by name; a new stage must be added there too, or the test reaches the real SEC (happened once while building M11 and hung pytest).
+
+## M12 – Ship (2026-12-06)
+- No cloud deploy (decided with the user): free tiers (~512 MB) can't hold FinBERT + the search index, and deploying needs the user's accounts. Runs locally + a 2-minute demo video (script in docs/demo.md) instead.
+- No Docker: simple local setup is enough for a prototype; containerize if it moves to production.
+- `dev.py` starts API + dashboard in one command (Python, so it works on Windows where `make` isn't installed).
+- Stored file paths switched to forward slashes (Windows wrote backslashes, which other OSes read as part of the filename); existing rows converted once (backup: data/desk.sqlite.bak-m12).
+- Evaluation without labels (decided with the user): quote checks, rule-vs-LLM agreement (23/24 where item codes apply), FinBERT-vs-LLM agreement (28/38), tokens per filing (2.4k in / 0.4k out), Ask set 6/6. Accuracy needs eval/labels.json (format in eval/README.md).
+- Ask question set expectations were taken from the filings themselves (answers with verified quotes in M10) plus two questions the filings can't answer.
+- pip-audit at ship time: only the 4 known chromadb server-mode advisories (embedded use, not exposed); npm audit: 0.
+- Screenshots taken with headless Edge (the in-app browser pane cropped them).

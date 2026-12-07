@@ -58,11 +58,13 @@ def fetch_one(settings: Settings, sec: SecClient, cik: int, f: FilingRef) -> Fil
     ex = press_release(parse_filing_index(sec.get_text(base + f"{f.accession}-index.html")))
     if ex:
         ex_url = base + ex.filename
-        ex_path = str(_save_text(settings, cik, f.accession, "ex99_1.txt", sec.get_text(ex_url)))
+        ex_path = _save_text(settings, cik, f.accession, "ex99_1.txt",
+                             sec.get_text(ex_url)).as_posix()
+    # Paths stored with forward slashes: the same DB works on any OS.
     return Filing(accession=f.accession, cik=cik, form=f.form, filed_at=f.filed,
                   items=",".join(f.items), url=url,
-                  raw_path=str(cache_path(settings.cache_dir, url)), text_path=str(text_path),
-                  ex99_url=ex_url, ex99_text_path=ex_path)
+                  raw_path=cache_path(settings.cache_dir, url).as_posix(),
+                  text_path=text_path.as_posix(), ex99_url=ex_url, ex99_text_path=ex_path)
 
 
 def run_filings(settings: Settings, sec: SecClient, engine: Engine,

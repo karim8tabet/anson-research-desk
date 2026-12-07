@@ -1,0 +1,8 @@
+[
+  {"question": "How much did Five9 pay for Level AI?", "expect": "325"},
+  {"question": "What dividend did Match Group declare?", "expect": "0.20"},
+  {"question": "Who was elected to Tesla's board?", "cik": 1318605, "expect": "Denholm"},
+  {"question": "Which executive changes were announced?", "cik": 2052959, "expect": "Barge"},
+  {"question": "What was Anson Funds' return this year?", "expect": null},
+  {"question": "What is NVIDIA's revenue guidance for fiscal 2030?", "expect": null}
+]
