@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **M1 (scaffold), M2 (holdings), M3 (filings), M4 (classify + extract + verify), M5 (sentiment), M7 (API), M8 (dashboard: 4 of 7 views)** done. M6 (evaluation) waits for hand labels. Later milestones add sections here.
+Status: **M1–M5, M7–M12** done. M6 (accuracy against hand labels) waits for labels; `eval/run.py` reports everything that can be measured without them.
 
 ```
 .env ──> desk/config.py (Settings: secrets + scope knobs, validated at startup)
@@ -152,3 +152,19 @@ Anson's submissions list -> every `SC 13D/13G[/A]` (free text, until 2024) and `
 ## Schedule (M9)
 `SCHEDULE_ENABLED=true` starts an APScheduler job inside the API process: weekdays at `SCHEDULE_TIME` (default 06:30, `SCHEDULE_TIMEZONE` America/Toronto) it calls the same `start_pipeline_run()` as the button, so the schedule and a click can never run at once. The run ends by saving the brief. `GET /brief?date=&format=json|html` serves it.
 - CI (`.github/workflows/ci.yml`): ruff, mypy, pytest on every PR; no network or secrets needed
+
+## Docker (M12)
+```
+docker compose up --build
+  api  (Dockerfile)            python:3.12-slim + requirements.txt (CPU torch), uvicorn :8000
+       env_file .env           secrets at run time, never in the image
+       ./data -> /app/data     same DB, cache, text, index and briefs as local runs
+       models -> /root/.cache  FinBERT + MiniLM downloaded once (named volume)
+  ui   (frontend/Dockerfile)   npm build -> nginx; /api/* proxied to api:8000
+       127.0.0.1:8080          localhost only (pipeline trigger has no auth)
+```
+File paths in the DB are stored with forward slashes so the same `data/` works on Windows and in the Linux container.
+CI builds both images (`docker` job) on every PR.
+
+## Evaluation (M12)
+`python -m eval.run [--ask]` -> Markdown table: quote verification rates, item-code rule vs LLM type, FinBERT vs LLM tone, tokens/cost per filing, ownership parse rate, Ask question set (`eval/ask_questions.json`), and accuracy once `eval/labels.json` has hand labels.

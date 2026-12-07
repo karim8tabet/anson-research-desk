@@ -33,3 +33,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  docker:
+    # Builds both images so a broken Dockerfile fails the PR. (compose itself needs .env,
+    # which only exists on the machine that runs it.)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t anson-desk-api .
+      - run: docker build -t anson-desk-ui frontend

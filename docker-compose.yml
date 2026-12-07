@@ -1,0 +1,20 @@
+# docker compose up --build   ->  dashboard at http://localhost:8080
+services:
+  api:
+    build: .
+    env_file: .env  # GROQ_API_KEY, SEC_USER_AGENT, optional SCHEDULE_* settings
+    volumes:
+      - ./data:/app/data  # SQLite DB, SEC cache, filing text, search index, briefs
+      - models:/root/.cache  # FinBERT and the embedding model, downloaded once
+    restart: unless-stopped
+
+  ui:
+    build: ./frontend
+    depends_on: [api]
+    ports:
+      # Localhost only: the "Run pipeline" button has no password, so keep it off the network.
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
+
+volumes:
+  models:
