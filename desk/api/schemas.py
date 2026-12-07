@@ -66,6 +66,24 @@ class CompanyOut(BaseModel):
     events: list[EventOut]  # newest first
 
 
+class OwnershipOut(BaseModel):
+    accession: str
+    form: str
+    kind: str  # "13D active" (may seek to influence the company) or "13G passive"
+    filed_at: date
+    event_date: date | None
+    issuer_name: str | None
+    issuer_cik: int | None
+    cusip: str | None
+    stake_pct: float | None
+    shares: int | None
+    status: str  # "5% or more", "below 5% (exit)" or "not parsed"
+    source: str  # "xml" (exact) or "text" (read by pattern)
+    parse_note: str | None
+    in_holdings: bool  # also one of the top 13F holdings tracked by the desk
+    url: str
+
+
 class RunOut(BaseModel):
     id: int
     stage: str

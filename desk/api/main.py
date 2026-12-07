@@ -24,7 +24,14 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from desk.api import queries
-from desk.api.schemas import CompanyOut, EventOut, HoldingOut, PipelineStatus, RunOut
+from desk.api.schemas import (
+    CompanyOut,
+    EventOut,
+    HoldingOut,
+    OwnershipOut,
+    PipelineStatus,
+    RunOut,
+)
 from desk.ask import AskOut, FilingIndex, answer_question
 from desk.brief import Brief, build_brief, render_html
 from desk.config import Settings, get_settings
@@ -132,6 +139,13 @@ def ask(body: AskIn, index: Annotated[FilingIndex, Depends(get_index)],
         raise HTTPException(503, f"LLM rate limit reached, try later: {e}") from e
     except LLMError as e:
         raise HTTPException(502, f"LLM error: {e}") from e
+
+
+@app.get("/ownership", response_model=list[OwnershipOut])
+def list_ownership(db: DB, view: Literal["latest", "all"] = "latest") -> list[OwnershipOut]:
+    """Anson's own 13D/13G reports. view=latest: newest report per company; view=all: every
+    report. Public filings lag the fund's own records by days to weeks."""
+    return queries.ownership(db, latest_only=view == "latest")
 
 
 @app.get("/runs", response_model=list[RunOut])

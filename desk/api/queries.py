@@ -8,8 +8,16 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from desk.api.schemas import CompanyOut, EventBrief, EventOut, FieldOut, HoldingOut, RunOut
-from desk.db import Company, Event, FieldRow, Filing, Holding, Run, Sentiment
+from desk.api.schemas import (
+    CompanyOut,
+    EventBrief,
+    EventOut,
+    FieldOut,
+    HoldingOut,
+    OwnershipOut,
+    RunOut,
+)
+from desk.db import Company, Event, FieldRow, Filing, Holding, Ownership, Run, Sentiment
 
 
 def events(db: Session, *, event_type: str | None = None, cik: int | None = None,
@@ -88,3 +96,32 @@ def runs(db: Session, limit: int = 50) -> list[RunOut]:
                    llm_tokens_in=r.llm_tokens_in, llm_tokens_out=r.llm_tokens_out,
                    cost_usd=r.cost_usd, errors=[x for x in r.errors.splitlines() if x])
             for r in db.scalars(select(Run).order_by(Run.id.desc()).limit(limit))]
+
+
+def _status(pct: float | None) -> str:
+    if pct is None:
+        return "not parsed"
+    return "5% or more" if pct >= 5 else "below 5% (exit)"
+
+
+def ownership(db: Session, latest_only: bool = True) -> list[OwnershipOut]:
+    """Anson's 13D/13G reports, newest first. latest_only keeps the most recent report per
+    issuer (by CIK, else name): the current public picture of each stake."""
+    held = holdings(db)
+    cusips = {h.cusip for h in held}
+    ciks = {h.cik for h in held if h.cik is not None}
+    out, seen = [], set()
+    for o in db.scalars(select(Ownership).order_by(Ownership.filed_at.desc(),
+                                                   Ownership.accession.desc())):
+        key = o.issuer_cik or o.issuer_name or o.accession
+        if latest_only and key in seen:
+            continue
+        seen.add(key)
+        out.append(OwnershipOut(
+            accession=o.accession, form=o.form,
+            kind="13D active" if "13D" in o.form else "13G passive",
+            filed_at=o.filed_at, event_date=o.event_date, issuer_name=o.issuer_name,
+            issuer_cik=o.issuer_cik, cusip=o.cusip, stake_pct=o.stake_pct, shares=o.shares,
+            status=_status(o.stake_pct), source=o.source, parse_note=o.parse_note,
+            in_holdings=(o.cusip in cusips) or (o.issuer_cik in ciks), url=o.url))
+    return out

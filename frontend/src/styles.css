@@ -31,6 +31,7 @@ h2 { font-size: 15px; margin: 24px 0 8px; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 .spacer { flex: 1; }
+.nowrap { white-space: nowrap; }
 .error { color: var(--neg); }
 
 .nav {

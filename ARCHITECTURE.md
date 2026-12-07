@@ -105,7 +105,7 @@ The browser calls `/api/...` on the Vite server, which forwards to FastAPI (same
 | Status `#/status` | last run, filings, errors, cost; run history; "Run pipeline now" (polls every 3 s while running) |
 | Morning Brief `#/brief` | filings since the previous business day: needs-attention list, companies by position size, quiet holdings; date picker, print/PDF, email-ready HTML link |
 | Ask `#/ask` | question box, optional company filter, answer with verified/unverified citations linking to SEC, "show sources" toggle with the retrieved passages |
-The Ownership view arrives with M11 (its API endpoint doesn't exist yet).
+| Ownership `#/ownership` | Anson's own 13D/13G reports: latest per company or every report; stake %, 13D active / 13G passive, exit status, "top-15 holding" badge, "not parsed" flag, lag note |
 `src/api.ts` mirrors `desk/api/schemas.py`; `src/router.ts` is a 30-line hash router.
 
 ## Modules
@@ -116,7 +116,7 @@ The Ownership view arrives with M11 (its API endpoint doesn't exist yet).
 | `desk/sec/client.py` | the only code that talks to SEC |
 | `desk/llm.py` | the only code that talks to an LLM |
 | `desk/db.py` | SQLAlchemy models + engine (data/desk.sqlite) |
-| `desk/sec/parse.py` | pure parsers: submissions rows, 13F info table |
+| `desk/sec/parse.py` | pure parsers: submissions rows, 13F info table, filing index, 13D/13G (XML + text), subject company |
 | `desk/pipeline/match.py` | 13F name -> CIK matcher |
 | `desk/pipeline/holdings.py` | M2 stage |
 | `desk/pipeline/filings.py` | M3 stage |
@@ -125,6 +125,7 @@ The Ownership view arrives with M11 (its API endpoint doesn't exist yet).
 | `desk/pipeline/analyze.py` | M4 stage; writes events, fields, runs |
 | `desk/pipeline/sentiment.py` | M5 stage: FinBERT score + disagreement flag |
 | `desk/pipeline/full.py` | all stages in order, indexes new filings for Ask, then saves the brief |
+| `desk/pipeline/ownership.py` | M11 stage: Anson's 13D/13G reports (XML exact, older text by pattern) into the `ownership` table |
 | `desk/ask.py` | M10 Ask (RAG): 180-word chunks in ChromaDB (embedded, data/chroma/), local embeddings, cited answers with quote checks |
 | `desk/brief.py` | M9 Morning Brief: built from stored, checked data (no LLM); JSON + standalone HTML in data/briefs/ |
 | `desk/api/main.py` | FastAPI app and routes |
@@ -137,6 +138,9 @@ The Ownership view arrives with M11 (its API endpoint doesn't exist yet).
 - `python -m desk.llm`: one tiny real LLM call
 - `python -m desk.pipeline.run --stage brief [--date YYYY-MM-DD]`: writes that day's brief
 - `python -m desk.pipeline.run --stage ask --question "..."`: one cited answer from the terminal
+
+## Ownership (M11)
+Anson's submissions list -> every `SC 13D/13G[/A]` (free text, until 2024) and `SCHEDULE 13D/13G[/A]` (XML, 2025 on). XML: issuer, CUSIP, event date and each reporting person's % read exactly; the stake is the highest % among persons named "Anson..." (group filings also list partner funds). Text: % from the cover-page row "percent of class represented by amount in row 9/11" (highest across cover pages), issuer from the filing index page's "(Subject)" block; blank + note when not found. `GET /ownership?view=latest|all`; latest = newest report per issuer with status 5% or more / below 5% (exit) / not parsed. CLI `--stage ownership`.
 
 ## Ask (M10)
 1. Index: each filing's press release and body -> 180-word chunks (30-word overlap) -> all-MiniLM-L6-v2 embeddings (local ONNX model, CPU) -> ChromaDB with accession/company/form/date/url metadata. New filings only; runs inside the pipeline (`--stage index` alone).

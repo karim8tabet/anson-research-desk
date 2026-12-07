@@ -97,6 +97,25 @@ class Sentiment(Base):
     disagrees: Mapped[bool]  # FinBERT label != LLM tone label
 
 
+class Ownership(Base):
+    """One of Anson's own 13D/13G reports (filed when it owns more than 5% of a company).
+    stake_pct is None when it could not be read; parse_note says why."""
+
+    __tablename__ = "ownership"
+    accession: Mapped[str] = mapped_column(primary_key=True)
+    form: Mapped[str]  # SCHEDULE 13G, SC 13D/A, ...
+    filed_at: Mapped[date] = mapped_column(index=True)
+    event_date: Mapped[date | None]
+    issuer_name: Mapped[str | None]
+    issuer_cik: Mapped[int | None] = mapped_column(Integer, index=True)
+    cusip: Mapped[str | None]
+    stake_pct: Mapped[float | None] = mapped_column(Float)
+    shares: Mapped[int | None] = mapped_column(Integer)
+    source: Mapped[str]  # "xml" (exact fields) or "text" (read by pattern)
+    parse_note: Mapped[str | None]
+    url: Mapped[str]
+
+
 class Run(Base):
     __tablename__ = "runs"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

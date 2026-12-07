@@ -142,6 +142,24 @@ export interface AskOut {
   tokens_out: number;
 }
 
+export interface OwnershipRow {
+  accession: string;
+  form: string;
+  kind: string;
+  filed_at: string;
+  event_date: string | null;
+  issuer_name: string | null;
+  issuer_cik: number | null;
+  cusip: string | null;
+  stake_pct: number | null;
+  shares: number | null;
+  status: string;
+  source: string;
+  parse_note: string | null;
+  in_holdings: boolean;
+  url: string;
+}
+
 export const EVENT_TYPES = [
   "M&A",
   "Financing",
@@ -177,6 +195,7 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, cik }),
     }),
+  ownership: (view: "latest" | "all") => request<OwnershipRow[]>(`/ownership?view=${view}`),
   runs: () => request<Run[]>("/runs"),
   pipelineStatus: () => request<PipelineStatus>("/pipeline/status"),
   runPipeline: () => request<PipelineStatus>("/pipeline/run", { method: "POST" }),
