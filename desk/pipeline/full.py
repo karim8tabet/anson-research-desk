@@ -1,4 +1,5 @@
-"""The whole pipeline in order: holdings -> filings -> analyze -> sentiment -> index -> brief."""
+"""The whole pipeline in order: holdings -> filings -> ownership -> analyze -> sentiment ->
+index -> brief."""
 
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from desk.llm import get_llm
 from desk.pipeline.analyze import run_analyze
 from desk.pipeline.filings import run_filings
 from desk.pipeline.holdings import run_holdings
+from desk.pipeline.ownership import run_ownership
 from desk.pipeline.sentiment import run_sentiment
 from desk.sec.client import SecClient
 
@@ -28,6 +30,7 @@ def run_all(settings: Settings, engine: Engine) -> dict[str, Any]:
     with SecClient(settings) as sec:
         h = run_holdings(settings, sec, engine)
         f = run_filings(settings, sec, engine)
+        o = run_ownership(settings, sec, engine)
     a = run_analyze(settings, get_llm(settings), engine)
     s = run_sentiment(settings, engine)
     ix = index_filings(settings, engine, FilingIndex(settings.data_dir / "chroma"))
@@ -37,6 +40,7 @@ def run_all(settings: Settings, engine: Engine) -> dict[str, Any]:
         "holdings": {"report_date": str(h.report_date), "saved": h.saved,
                      "review": len(h.review)},
         "filings": {"new": f.filings_saved, "failures": f.failures},
+        "ownership": {"new": o.saved, "failures": o.failures},
         "analyze": {"run_id": a.run_id, "processed": a.processed, "errors": a.errors,
                     "stopped_early": a.stopped_early},
         "sentiment": {"processed": s.processed, "disagreements": s.disagreements},

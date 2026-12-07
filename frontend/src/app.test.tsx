@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AskOut, Brief, EventOut, Holding } from "./api";
+import type { AskOut, Brief, EventOut, Holding, OwnershipRow } from "./api";
 import { EventCard } from "./components";
 import { shortDate, usd } from "./format";
 import { parseRoute } from "./router";
 import { AskView } from "./views/Ask";
 import { BriefView, today } from "./views/Brief";
 import { HoldingsTable, sortHoldings } from "./views/Holdings";
+import { OwnershipTable, OwnershipView } from "./views/Ownership";
 
 // Values taken from the live pipeline run (Anson 13F for 2026-09-30, Five9 8-K of 2026-11-24).
 const five9Event: EventOut = {
@@ -89,6 +90,7 @@ describe("router", () => {
     expect(parseRoute("#/events")).toEqual({ page: "events" });
     expect(parseRoute("#/brief")).toEqual({ page: "brief" });
     expect(parseRoute("#/ask")).toEqual({ page: "ask" });
+    expect(parseRoute("#/ownership")).toEqual({ page: "ownership" });
     expect(parseRoute("")).toEqual({ page: "holdings" });
     expect(parseRoute("#/company/abc")).toEqual({ page: "holdings" });
   });
@@ -256,5 +258,73 @@ describe("ask", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     expect(await screen.findByText("Not found in the filings.")).toBeInTheDocument();
     expect(screen.queryByText(/verified/)).toBeNull();
+  });
+});
+
+describe("ownership", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Values from the real filings used in the backend tests.
+  const flyte: OwnershipRow = {
+    accession: "0001193125-26-462764",
+    form: "SCHEDULE 13G",
+    kind: "13G passive",
+    filed_at: "2026-11-16",
+    event_date: "2026-09-30",
+    issuer_name: "Flyte Aviation, Inc.",
+    issuer_cik: 1716621,
+    cusip: "74933X708",
+    stake_pct: 6,
+    shares: 1261874,
+    status: "5% or more",
+    source: "xml",
+    parse_note: null,
+    in_holdings: false,
+    url: "https://www.sec.gov/x",
+  };
+  const mei: OwnershipRow = {
+    ...flyte,
+    accession: "0000921895-25-002023",
+    form: "SCHEDULE 13D/A",
+    kind: "13D active",
+    issuer_name: "MEI Pharma, Inc.",
+    stake_pct: 3.7,
+    status: "below 5% (exit)",
+    in_holdings: true,
+  };
+  const old: OwnershipRow = {
+    ...flyte,
+    accession: "0001193125-14-000001",
+    form: "SC 13G",
+    issuer_name: "Old Co",
+    stake_pct: null,
+    status: "not parsed",
+    source: "text",
+    parse_note: "percent of class not parsed from the text; open the filing",
+  };
+
+  it("shows stakes, exits, amendments, holdings overlap and unparsed rows", () => {
+    render(<OwnershipTable rows={[flyte, mei, old]} />);
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("6.0%")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("below 5% (exit)")).toBeInTheDocument();
+    expect(within(rows[1]).getByText(/amendment/)).toBeInTheDocument();
+    expect(within(rows[1]).getByText("top-15 holding")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("not parsed", { selector: ".badge" })).toHaveAttribute(
+      "title",
+      old.parse_note,
+    );
+  });
+
+  it("asks for latest by default and every report on demand", async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify([flyte])));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<OwnershipView />);
+    expect(await screen.findByText("Flyte Aviation, Inc.")).toBeInTheDocument();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/ownership?view=latest");
+    expect(screen.getByText(/internal\s+records are always ahead/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Show/), { target: { value: "all" } });
+    await screen.findByText("Flyte Aviation, Inc.");
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/ownership?view=all");
   });
 });

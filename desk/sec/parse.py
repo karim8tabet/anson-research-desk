@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import html
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -131,3 +132,109 @@ def html_to_text(html: str) -> str:
     text = soup.get_text("\n")
     lines = (re.sub(r"[ \t\xa0]+", " ", ln).strip() for ln in text.splitlines())
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+# --- 13D / 13G ownership reports (M11) ---------------------------------------------------
+
+@dataclass(frozen=True)
+class ScheduleData:
+    issuer_name: str | None
+    issuer_cik: int | None
+    cusip: str | None
+    event_date: date | None
+    stake_pct: float | None  # percent of the share class; None = not found, never guessed
+    shares: int | None
+    note: str | None = None  # why something is missing or how it was chosen
+
+
+def _num(s: str | None) -> float | None:
+    try:
+        return float(s.replace(",", "")) if s else None
+    except ValueError:
+        return None
+
+
+def _us_date(s: str | None) -> date | None:
+    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", (s or "").strip())
+    return date(int(m[3]), int(m[1]), int(m[2])) if m else None
+
+
+def parse_schedule_xml(xml: bytes) -> ScheduleData:
+    """New structured SCHEDULE 13D / 13G (EDGAR XML since Dec 2024). Tag names differ
+    between the two forms, so both spellings are read. Each reporting person has its own
+    block; the stake is Anson's: the highest % among persons named "Anson..." (group
+    filings also list partner funds and individuals)."""
+    root = ET.fromstring(xml)
+
+    def first(*names: str) -> str | None:
+        for n in names:
+            v = _child_text(root, n)
+            if v:
+                return v
+        return None
+
+    persons = []
+    for el in root.iter():
+        if _local(el.tag) in ("coverPageHeaderReportingPersonDetails", "reportingPersonInfo"):
+            name = _child_text(el, "reportingPersonName") or ""
+            pct = _num(_child_text(el, "classPercent") or _child_text(el, "percentOfClass"))
+            shares = _num(_child_text(el, "reportingPersonBeneficiallyOwnedAggregateNumberOfShares")
+                          or _child_text(el, "aggregateAmountOwned"))
+            persons.append((name, pct, shares))
+    anson = [p for p in persons if p[0].lower().startswith("anson") and p[1] is not None]
+    pool = anson or [p for p in persons if p[1] is not None]
+    best = max(pool, key=lambda p: p[1] or 0.0) if pool else None
+    note = None
+    if best is None:
+        note = "no percent of class in the filing"
+    elif not anson:
+        note = "no reporting person named Anson; highest % of all persons used"
+    cik = first("issuerCik", "issuerCIK")
+    return ScheduleData(
+        issuer_name=first("issuerName"), issuer_cik=int(cik) if cik else None,
+        cusip=first("issuerCusipNumber", "issuerCUSIP"),
+        event_date=_us_date(first("eventDateRequiresFilingThisStatement", "dateOfEvent")),
+        stake_pct=best[1] if best else None,
+        shares=int(best[2]) if best and best[2] is not None else None, note=note)
+
+
+_PCT = re.compile(r"percent\s+of\s+class\s+represented\s+by\s+amount\s+in\s+row\s*"
+                  r"\(?\s*\d+\s*\)?\s*:?\s*(\d+(?:\.\d+)?)\s*%", re.I)
+_SHARES = re.compile(r"aggregate\s+amount\s+beneficially\s+owned\s+by\s+each\s+reporting\s+"
+                     r"person\s*:?\s*([\d,]{1,15})\b", re.I)
+_CUSIP = re.compile(r"\b([0-9A-Z]{6}[0-9A-Z]{2}[0-9])\s*\(?\s*CUSIP\s+Number", re.I)
+_EVENT = re.compile(r"([A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4})\s*\(?\s*Date\s+of\s+Event", re.I)
+
+
+def parse_schedule_text(text: str) -> ScheduleData:
+    """Old free-text SC 13D / SC 13G (before the XML format). Reads the cover-page rows by
+    pattern; the stake is the highest % across the cover pages (one per reporting person).
+    Anything not found stays None with a note instead of being guessed."""
+    pcts = [float(m[1]) for m in _PCT.finditer(text)]
+    shares = [int(m[1].replace(",", "")) for m in _SHARES.finditer(text)
+              if m[1].replace(",", "").isdigit()]
+    cusip = _CUSIP.search(text)
+    ev = _EVENT.search(text)
+    event_date = None
+    if ev:
+        try:
+            event_date = datetime.strptime(re.sub(r"\.|\s+", " ", ev[1]).replace(" ,", ","),
+                                           "%B %d, %Y").date()
+        except ValueError:
+            event_date = None
+    return ScheduleData(
+        issuer_name=None, issuer_cik=None, cusip=cusip[1] if cusip else None,
+        event_date=event_date, stake_pct=max(pcts) if pcts else None,
+        shares=max(shares) if shares else None,
+        note=None if pcts else "percent of class not parsed from the text; open the filing")
+
+
+_SUBJECT = re.compile(r'class="companyName">\s*([^<]+?)\s*\(Subject\)\s*<acronym[^>]*>CIK'
+                      r'</acronym>:\s*<a[^>]*CIK=0*(\d+)')
+
+
+def parse_subject_company(index_html: str) -> tuple[str, int] | None:
+    """The issuer ("Subject") on an EDGAR filing index page; old 13D/13G have no structured
+    issuer field."""
+    m = _SUBJECT.search(index_html)
+    return (html.unescape(m[1]).strip(), int(m[2])) if m else None

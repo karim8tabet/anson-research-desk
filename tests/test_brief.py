@@ -109,7 +109,7 @@ def test_run_all_saves_brief(monkeypatch: pytest.MonkeyPatch, settings: Settings
         def __getattr__(self, _: str) -> Any:
             return []
 
-    for name in ("run_holdings", "run_filings"):
+    for name in ("run_holdings", "run_filings", "run_ownership"):
         monkeypatch.setattr(full, name, lambda *a: R())
     monkeypatch.setattr(full, "run_analyze", lambda *a: R())
     monkeypatch.setattr(full, "run_sentiment", lambda *a: R())

@@ -1,0 +1,121 @@
+{
+ "cik": "0001491072",
+ "name": "Anson Funds Management LP",
+ "filings": {
+  "recent": {
+   "accessionNumber": [
+    "0001193125-26-462764",
+    "0001193125-26-462743",
+    "0000921895-25-002023",
+    "0001193125-24-258883",
+    "0001193125-26-460605"
+   ],
+   "filingDate": [
+    "2026-11-16",
+    "2026-11-16",
+    "2025-07-24",
+    "2024-11-14",
+    "2026-11-13"
+   ],
+   "reportDate": [
+    "",
+    "",
+    "",
+    "",
+    "2026-09-30"
+   ],
+   "acceptanceDateTime": [
+    "2026-11-16T16:39:48.000Z",
+    "2026-11-16T16:27:59.000Z",
+    "2025-07-24T19:53:54.000Z",
+    "2024-11-14T23:08:55.000Z",
+    "2026-11-13T21:05:03.000Z"
+   ],
+   "act": [
+    "",
+    "",
+    "",
+    "",
+    "34"
+   ],
+   "form": [
+    "SCHEDULE 13G",
+    "SCHEDULE 13G",
+    "SCHEDULE 13D/A",
+    "SC 13G",
+    "13F-HR"
+   ],
+   "fileNumber": [
+    "",
+    "",
+    "",
+    "",
+    "028-16678"
+   ],
+   "filmNumber": [
+    "",
+    "",
+    "",
+    "",
+    "261552322"
+   ],
+   "items": [
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "core_type": [
+    "SCHEDULE 13G",
+    "SCHEDULE 13G",
+    "SCHEDULE 13D/A",
+    "SC 13G",
+    "13F-HR"
+   ],
+   "size": [
+    33563,
+    34162,
+    99197,
+    128342,
+    74475
+   ],
+   "isXBRL": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "isInlineXBRL": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "isXBRLNumeric": [
+    0,
+    0,
+    null,
+    null,
+    0
+   ],
+   "primaryDocument": [
+    "xslSCHEDULE_13G_X02/primary_doc.xml",
+    "xslSCHEDULE_13G_X02/primary_doc.xml",
+    "xslSCHEDULE_13D_X01/primary_doc.xml",
+    "d865645dsc13g.htm",
+    "xslForm13F_X02/primary_doc.xml"
+   ],
+   "primaryDocDescription": [
+    "",
+    "",
+    "",
+    "SC 13G",
+    ""
+   ]
+  },
+  "files": []
+ }
+}

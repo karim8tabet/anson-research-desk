@@ -164,7 +164,7 @@ def test_run_all_indexes_new_filings(monkeypatch: pytest.MonkeyPatch,
         def __getattr__(self, _: str) -> Any:
             return []
 
-    for name in ("run_holdings", "run_filings", "run_analyze", "run_sentiment"):
+    for name in ("run_holdings", "run_filings", "run_ownership", "run_analyze", "run_sentiment"):
         monkeypatch.setattr(full, name, lambda *a: R())
     monkeypatch.setattr(full, "get_llm", lambda s: None)
     calls: list[Any] = []

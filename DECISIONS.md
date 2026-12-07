@@ -107,3 +107,12 @@ One line per choice: what, and why.
 - Answers are cached per question + retrieved chunk ids, so asking again costs nothing.
 - Live: Five9/Level AI $325M (verified), Lionsgate executive contracts with company filter (3 verified), Anson's return -> "Not found in the filings."
 - Dev note: when Vite restarts itself after a branch switch, its /api proxy can stop working (requests get index.html); restart the dev server.
+
+## M11 – Ownership tracker (2026-12-06)
+- Scope decided with the user: all 373 of Anson's 13D/13G reports. 110 XML (Feb 2025 on) read exactly; 263 older free-text ones read by pattern, stake left blank + "not parsed" when the pattern isn't there (never guessed).
+- Live: 373 saved, 0 failures; stake found in 256/263 old ones. The 7 blanks are one Feb 2020 batch that writes the stake as a bare "0" without "%" (exit reports); accepting bare numbers would risk reading the next cover-page row number ("12") as a stake, so they stay blank with a link.
+- Stake = Anson's own row: group 13Ds list partners (e.g. MEI Pharma: Cable Car 0.1%, Anson Funds Management 3.7%); the highest % among "Anson..." persons is used, as all Anson entities report the same aggregated position. Old text filings: highest % across cover pages (persons not mapped).
+- "below 5% (exit)": the latest report shows under 5%; that amendment is how a filer reports it no longer has a reportable stake. Latest view: 27 stakes at 5%+, 112 exits, 6 not parsed, 3 overlap the top-15 13F holdings.
+- Issuer for old filings comes from the filing index page ("Subject" company), one extra cached request each; ~640 requests on the first run (2 min), only new filings after.
+- Lag note on the page: 13D/13G are filed days to weeks after the change, so internal records are always ahead.
+- Tests that call run_all stub every stage by name; a new stage must be added there too, or the test reaches the real SEC (happened once while building M11 and hung pytest).

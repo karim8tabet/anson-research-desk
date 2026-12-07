@@ -1,5 +1,5 @@
-"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|analyze|sentiment|
-index|brief|ask   (--date YYYY-MM-DD for the brief; --question "..." [--cik N] for ask)"""
+"""Pipeline CLI: python -m desk.pipeline.run --stage all|holdings|filings|ownership|analyze|
+sentiment|index|brief|ask   (--date YYYY-MM-DD for the brief; --question "..." [--cik N] for ask)"""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from desk.api import queries
 from desk.ask import FilingIndex, answer_question, index_filings
 from desk.brief import save_brief
 from desk.config import get_settings
@@ -21,6 +22,7 @@ from desk.pipeline.analyze import run_analyze
 from desk.pipeline.filings import run_filings
 from desk.pipeline.full import run_all
 from desk.pipeline.holdings import run_holdings
+from desk.pipeline.ownership import run_ownership
 from desk.pipeline.sentiment import run_sentiment
 from desk.sec.client import SecClient
 
@@ -78,8 +80,9 @@ def print_sentiment(engine: Engine) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["all", "holdings", "filings", "analyze", "sentiment",
-                                        "index", "brief", "ask"], required=True)
+    ap.add_argument("--stage", required=True,
+                    choices=["all", "holdings", "filings", "ownership", "analyze", "sentiment",
+                             "index", "brief", "ask"])
     ap.add_argument("--date", type=date.fromisoformat, default=None,
                     help="brief only: YYYY-MM-DD (default today)")
     ap.add_argument("--question", help="ask only: the question")
@@ -138,6 +141,21 @@ def main() -> None:
             print(f"skipped (no confirmed CIK): {f.skipped_unmatched or 'none'}")
             print(f"failures ({len(f.failures)}):")
             for line in f.failures:
+                print(f"  {line}")
+        elif args.stage == "ownership":
+            o = run_ownership(s, sec, engine)
+            print(f"saved {o.saved} ({o.xml} XML, {o.text} old text format; stake % found in "
+                  f"{o.text_parsed}/{o.text} old ones), already had {o.already_had}")
+            with Session(engine) as db:
+                latest = queries.ownership(db)
+            print(f"\n{len(latest)} companies, latest report each (newest first):")
+            for row in latest[:20]:
+                pct = f"{row.stake_pct:g}%" if row.stake_pct is not None else "?"
+                held = "  [top-15 holding]" if row.in_holdings else ""
+                print(f"  {row.filed_at} {row.form:<15} {pct:>6}  {row.status:<16} "
+                      f"{(row.issuer_name or '?')[:40]}{held}")
+            print(f"failures ({len(o.failures)}):")
+            for line in o.failures:
                 print(f"  {line}")
         elif args.stage == "analyze":
             a = run_analyze(s, get_llm(s), engine)

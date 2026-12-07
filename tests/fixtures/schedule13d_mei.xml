@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/schedule13D" xmlns:com="http://www.sec.gov/edgar/common">
+  <headerData>
+    <submissionType>SCHEDULE 13D/A</submissionType>
+    <previousAccessionNumber>0000921895-23-001387</previousAccessionNumber>
+    <filerInfo>
+      <filer>
+        <filerCredentials>
+          <!-- Field: Pseudo-Tag; ID: Name; Data: Anson Funds Management LP -->
+          <cik>0001491072</cik>
+          <ccc>XXXXXXXX</ccc>
+        </filerCredentials>
+      </filer>
+      <liveTestFlag>LIVE</liveTestFlag>
+
+
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPageHeader>
+      <amendmentNo>9</amendmentNo>
+      <securitiesClassTitle>Common Stock, $0.00000002 par value</securitiesClassTitle>
+      <dateOfEvent>07/22/2025</dateOfEvent>
+      <previouslyFiledFlag>true</previouslyFiledFlag>
+      <issuerInfo>
+        <issuerCIK>0001262104</issuerCIK>
+        <issuerCUSIP>55279B202</issuerCUSIP>
+        <issuerName>MEI Pharma, Inc.</issuerName>
+        <address>
+          <com:street1>9920 PACIFIC HEIGHTS BLVD</com:street1>
+          <com:street2>SUITE 150</com:street2>
+          <com:city>SAN DIEGO</com:city>
+          <com:stateOrCountry>CA</com:stateOrCountry>
+          <com:zipCode>92121</com:zipCode>
+        </address>
+      </issuerInfo>
+      <authorizedPersons>
+        <notificationInfo>
+          <personName>JACOB MA-WEAVER</personName>
+          <personPhoneNum>415-857-1965</personPhoneNum>
+          <personAddress>
+            <com:street1>CABLE CAR CAPITAL, LP</com:street1>
+            <com:street2>601 California Street, Suite 1151</com:street2>
+            <com:city>San Francisco</com:city>
+            <com:stateOrCountry>CA</com:stateOrCountry>
+            <com:zipCode>94108</com:zipCode>
+          </personAddress>
+        </notificationInfo>
+        <notificationInfo>
+          <personName>TONY MOORE</personName>
+          <personPhoneNum>214-866-0202</personPhoneNum>
+          <personAddress>
+            <com:street1>ANSON FUNDS MANAGEMENT LP</com:street1>
+            <com:street2>16000 Dallas Parkway, Suite 800</com:street2>
+            <com:city>Dallas</com:city>
+            <com:stateOrCountry>TX</com:stateOrCountry>
+            <com:zipCode>75248</com:zipCode>
+          </personAddress>
+        </notificationInfo>
+        <notificationInfo>
+          <personName>ANDREW FREEDMAN, ESQ.</personName>
+          <personPhoneNum>212-451-2300</personPhoneNum>
+          <personAddress>
+            <com:street1>OLSHAN FROME WOLOSKY LLP</com:street1>
+            <com:street2>1325 Avenue of the Americas</com:street2>
+            <com:city>New York</com:city>
+            <com:stateOrCountry>NY</com:stateOrCountry>
+            <com:zipCode>10019</com:zipCode>
+          </personAddress>
+        </notificationInfo>
+      </authorizedPersons>
+    </coverPageHeader>
+    <reportingPersons>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001937147</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Funicular Funds, LP</reportingPersonName>
+        <fundType>WC</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+        <soleVotingPower>35300.00</soleVotingPower>
+        <sharedVotingPower>0.00</sharedVotingPower>
+        <soleDispositivePower>35300.00</soleDispositivePower>
+        <sharedDispositivePower>0.00</sharedDispositivePower>
+        <aggregateAmountOwned>35300.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.1</percentOfClass>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001699575</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Cable Car Capital, LP</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+        <soleVotingPower>35300.00</soleVotingPower>
+        <sharedVotingPower>0.00</sharedVotingPower>
+        <soleDispositivePower>35300.00</soleDispositivePower>
+        <sharedDispositivePower>0.00</sharedDispositivePower>
+        <aggregateAmountOwned>35300.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.1</percentOfClass>
+        <typeOfReportingPerson>IA</typeOfReportingPerson>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+        <commentContent>Formerly known as Cable Car Capital LLC</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001922140</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Ma-Weaver Jacob</reportingPersonName>
+        <fundType>OO</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>35300.00</soleVotingPower>
+        <sharedVotingPower>0.00</sharedVotingPower>
+        <soleDispositivePower>35300.00</soleDispositivePower>
+        <sharedDispositivePower>0.00</sharedDispositivePower>
+        <aggregateAmountOwned>35300.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.1</percentOfClass>
+        <typeOfReportingPerson>IN</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001504872</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Anson Investments Master Fund LP</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>E9</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>841674.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>841674.00</sharedDispositivePower>
+        <aggregateAmountOwned>841674.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>2.8</percentOfClass>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonNoCIK>Y</reportingPersonNoCIK>
+        <reportingPersonName>AIMF GP LLC</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>TX</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>841674.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>841674.00</sharedDispositivePower>
+        <aggregateAmountOwned>841674.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>2.8</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <typeOfReportingPerson>OO</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonNoCIK>Y</reportingPersonNoCIK>
+        <reportingPersonName>Anson East Master Fund LP</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>E9</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>214304.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>214304.00</sharedDispositivePower>
+        <aggregateAmountOwned>214304.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.7</percentOfClass>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonNoCIK>Y</reportingPersonNoCIK>
+        <reportingPersonName>AEMF GP LLC</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>TX</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>214304.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>214304.00</sharedDispositivePower>
+        <aggregateAmountOwned>214304.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.7</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <typeOfReportingPerson>OO</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonNoCIK>Y</reportingPersonNoCIK>
+        <reportingPersonName>Anson Opportunities Master Fund LP</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>E9</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>37210.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>37210.00</sharedDispositivePower>
+        <aggregateAmountOwned>37210.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.1</percentOfClass>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonNoCIK>Y</reportingPersonNoCIK>
+        <reportingPersonName>AOMF GP, LLC</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>TX</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>37210.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>37210.00</sharedDispositivePower>
+        <aggregateAmountOwned>37210.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>0.1</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <typeOfReportingPerson>OO</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001491072</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Anson Funds Management LP</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>TX</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>1093188.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>1093188.00</sharedDispositivePower>
+        <aggregateAmountOwned>1093188.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.7</percentOfClass>
+        <typeOfReportingPerson>IA</typeOfReportingPerson>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001491073</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Anson Management GP LLC</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>TX</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>1093188.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>1093188.00</sharedDispositivePower>
+        <aggregateAmountOwned>1093188.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.7</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <typeOfReportingPerson>OO</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0002012586</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Tony Moore</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>1093188.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>1093188.00</sharedDispositivePower>
+        <aggregateAmountOwned>1093188.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.7</percentOfClass>
+        <typeOfReportingPerson>IN</typeOfReportingPerson>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001581079</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Anson Advisors Inc.</reportingPersonName>
+        <fundType>WC</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>A6</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>1093188.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>1093188.00</sharedDispositivePower>
+        <aggregateAmountOwned>1093188.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.7</percentOfClass>
+        <typeOfReportingPerson>CO</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001962354</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Amin Nathoo</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>Z4</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>1093188.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>1093188.00</sharedDispositivePower>
+        <aggregateAmountOwned>1093188.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.7</percentOfClass>
+        <typeOfReportingPerson>IN</typeOfReportingPerson>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001585167</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Moez Kassam</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>Z4</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>1093188.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>1093188.00</sharedDispositivePower>
+        <aggregateAmountOwned>1093188.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.7</percentOfClass>
+        <typeOfReportingPerson>IN</typeOfReportingPerson>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+      </reportingPersonInfo>
+    </reportingPersons>
+    <items1To7>
+      <item1>
+        <securityTitle>Common Stock, $0.00000002 par value</securityTitle>
+        <issuerName>MEI Pharma, Inc.</issuerName>
+        <issuerPrincipalAddress>
+          <com:street1>9920 PACIFIC HEIGHTS BLVD</com:street1>
+          <com:street2>SUITE 150</com:street2>
+          <com:city>SAN DIEGO</com:city>
+          <com:stateOrCountry>CA</com:stateOrCountry>
+          <com:zipCode>92121</com:zipCode>
+        </issuerPrincipalAddress>
+        <commentText>The following constitutes Amendment No. 9 to the Schedule 13D filed by the undersigned ("Amendment No. 9") relating to the Common Stock, $0.00000002 par value per share (the "Shares"), of MEI Pharma, Inc. (the "Issuer"). This Amendment No. 9 amends the Schedule 13D filed by the Reporting Persons as specifically set forth herein. Capitalized terms used but not otherwise defined herein have the meanings ascribed to such terms in the Schedule 13D. The beneficial ownership reported herein has been rounded to the nearest whole share, as applicable.</commentText>
+      </item1>
+      <item2>
+        <filingPersonName>Item 2(a) is hereby amended to read as follows:
+
+In connection with the termination of each of the Group Agreement and the Cooperation Agreement, as further described below, the Reporting Persons are no longer members of the Schedule 13(d) group and shall cease to be Reporting Persons immediately upon the filing of this Amendment No. 9 to the Schedule 13D.</filingPersonName>
+        <principalBusinessAddress>Item 2(b) is hereby amended to read as follows:
+
+Cable Car is an SEC registered investment adviser and serves as the general partner of Funicular. Tony Moore is the principal of Anson Management and the managing member of Anson GP.</principalBusinessAddress>
+      </item2>
+      <item3>
+        <fundsSource>Item 3 is hereby amended and restated to read as follows:
+
+The 35,300 Shares of the Issuer purchased by Funicular were acquired for an aggregate purchase price of approximately $163,625 inclusive of brokerage commissions. Funds for the purchase were obtained from the available working capital of Funicular. Although Funicular has the ability to obtain margin loans in the ordinary course of its business, no part of the purchase price was obtained on margin or through any other borrowings.
+
+The Shares of the Issuer purchased by Anson Master were acquired for an aggregate purchase price of approximately $9,548,967 inclusive of brokerage commissions. Although Anson Master has the ability to obtain margin loans in the ordinary course of its business, no part of the purchase price was obtained on margin or through any other borrowings.
+
+The Shares of the Issuer purchased by Anson East Master were acquired for an aggregate purchase price of approximately $2,521,660 inclusive of brokerage commissions. Although Anson East Master has the ability to obtain margin loans in the ordinary course of its business, no part of the purchase price was obtained on margin or through any other borrowings.
+
+The Shares of the Issuer purchased by Anson Opportunities were acquired for an aggregate purchase price of approximately $678,363 inclusive of brokerage commissions. Although Anson Opportunities has the ability to obtain margin loans in the ordinary course of its business, no part of the purchase price was obtained on margin or through any other borrowings.</fundsSource>
+      </item3>
+      <item4>
+        <transactionPurpose>Item 4 is hereby amended to add the following:
+
+As disclosed in the Issuer's Form 8-K filed on July 22, 2025, the Issuer entered into securities purchase agreements on July 17, 2025 with certain investors pursuant to which the Issuer agreed to sell and issue to such investors certain shares of Common Stock in a private placement offering (the "Offering") and pre-funded warrants. The Offering closed on July 22, 2025.
+
+In accordance with the terms of the Cooperation Agreement, Taheer Datoo tendered his resignation from the Issuer's Board of Directors, effective July 22, 2025, in light of the Reporting Persons' ceasing to own the Minimum Ownership Amount (as defined in the Cooperation Agreement) as a result of their positions decreasing following the Offering. Mr. Datoo's resignation was accepted by the Issuer.
+
+In addition, effective July 22, 2025, upon closing of the Offering, the Reporting Persons, the Issuer and the other parties to the Cooperation Agreement mutually agreed to terminate the Cooperation Agreement (the "Termination of Cooperation Agreement"). Accordingly, neither the Reporting Persons nor the Issuer have any further rights, duties or obligations under the Cooperation Agreement. The foregoing description of the Termination of Cooperation Agreement is qualified in its entirety by reference to the full text of the Termination of Cooperation Agreement, which is attached as Exhibit 99.1 hereto and is incorporated herein by reference.</transactionPurpose>
+      </item4>
+      <item5>
+        <percentageOfClassSecurities>Item 5(a) is hereby amended and restated to read as follows:
+
+The aggregate percentage of Shares reported owned by the Reporting Persons is based on 29,879,755 Shares outstanding, which is the total number of Shares outstanding as of July 22, 2025 based on information provided by the Issuer.
+
+See rows (11) and (13) of the cover pages to this Schedule 13D for the aggregate number of Shares and percentage of the Shares beneficially owned by each of the Reporting Persons as of the close of business on July 23, 2025. The filing of this Schedule 13D shall not be deemed an admission that the Reporting Persons are, for purposes of Section 13(d) of the Securities Exchange Act of 1934, as amended, the beneficial owners of any securities of the Issuer that he or it does not directly own. Each of the Reporting Persons specifically disclaims beneficial ownership of the securities reported herein that he or it does not directly own.</percentageOfClassSecurities>
+        <numberOfShares>Item 5(b) is hereby amended and restated to read as follows:
+
+See rows (7) through (10) of the cover pages to this Schedule 13D for the number of Shares as to which each Reporting Person has the sole or shared power to vote or direct the vote and the sole or shared power to dispose or to direct the disposition of the Shares.</numberOfShares>
+        <transactionDesc>Item 5(c) is hereby amended and restated to read as follows:
+
+Information concerning transactions in the securities of the Issuer effected by the Reporting Persons during the past sixty days is set forth in Exhibit 1 attached hereto and is incorporated herein by reference. All of the transactions in the securities of the Issuer listed therein were effected in the open market.</transactionDesc>
+        <date5PercentOwnership>Item 5(e) is hereby amended and restated to read as follows:
+
+As of July 22, 2025, the Reporting Persons ceased to beneficially own more than 5% of the outstanding Shares of the Issuer.</date5PercentOwnership>
+      </item5>
+      <item6>
+        <contractDescription>Item 6 is hereby amended to add the following:
+
+In connection with the Termination of Cooperation Agreement, on July 22, 2025, the Reporting Persons terminated the Group Agreement. A copy of the termination of the Group Agreement is attached hereto as Exhibit 99.2 and is incorporated herein by reference.</contractDescription>
+      </item6>
+      <item7>
+        <filedExhibits>Item 7 is hereby amended to add the following exhibits:
+
+Exhibit 1 - Transaction in Securities.
+
+99.1 - Termination of Cooperation Agreement by and among the Reporting Persons, the Issuer and the other signatories thereto, dated July 22, 2025.
+
+99.2 - Termination of Group Agreement by and among the Reporting Persons, dated July 22, 2025.</filedExhibits>
+      </item7>
+    </items1To7>
+    <signatureInfo>
+      <signaturePerson>
+        <signatureReportingPerson>Funicular Funds, LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Jacob Ma-Weaver</signature>
+          <title>Jacob Ma-Weaver, Managing Member</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Cable Car Capital, LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Jacob Ma-Weaver</signature>
+          <title>Jacob Ma-Weaver, Managing Member</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Ma-Weaver Jacob</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Jacob Ma-Weaver</signature>
+          <title>Jacob Ma-Weaver</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Anson Investments Master Fund LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Director of AIMF GP LLC, its general partner</title>
+          <date>11/01/2023</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>AIMF GP LLC</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Director</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Anson East Master Fund LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Director of AEMF GP LLC, its general partner</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>AEMF GP LLC</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Director</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Anson Opportunities Master Fund LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Director of AOMF GP, LLC, its general partner</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>AOMF GP, LLC</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Director</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Anson Funds Management LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Manager of Anson Management GP LLC, its general partner</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Anson Management GP LLC</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore, Manager</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Tony Moore</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Tony Moore</signature>
+          <title>Tony Moore</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Anson Advisors Inc.</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Amin Nathoo</signature>
+          <title>Amin Nathoo, Director</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Amin Nathoo</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Amin Nathoo</signature>
+          <title>Amin Nathoo</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Moez Kassam</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Moez Kassam</signature>
+          <title>Moez Kassam</title>
+          <date>07/24/2025</date>
+        </signatureDetails>
+      </signaturePerson>
+    </signatureInfo>
+  </formData>
+
+</edgarSubmission>
